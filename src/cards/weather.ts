@@ -48,10 +48,10 @@ export const weather = pack('weather', [
     use: 'Your opponent\'s Fields trigger it too. Barometer changes the sky every turn.',
     risk: 'Random targets.',
   }),
-  creature('Rimeback Colossus', 6, 5, 7, 'Elemental', 'Guard. Costs 3 less during Deep Frost.', {
-    kw: kw('guard'), selfCost: (g) => (g.weather() === 'deep-frost' ? -3 : 0),
+  creature('Rimeback Colossus', 6, 5, 7, 'Elemental', 'Guard. Costs 2 less during Deep Frost.', {
+    kw: kw('guard'), selfCost: (g) => (g.weather() === 'deep-frost' ? -2 : 0),
     roles: ['defense', 'cost control'], also: ['trap'],
-    use: 'A turn-three wall if the cold comes early, and unaffected by it.',
+    use: 'A turn-four wall if the cold comes early, and unaffected by it.',
     risk: 'Average without Frost.',
   }),
   creature('Sunflare Phoenix', 5, 4, 3, 'Elemental', 'Swift. While in your graveyard: at the start of your turn during Scorching Sun, summon this.', {
@@ -121,7 +121,7 @@ export const weather = pack('weather', [
     use: 'Any Field card is a free jump to a 6-cost Dragon or Elemental.',
     risk: 'Once it evolves, the ability is gone.',
   }),
-  creature('Skywell Monk', 2, 2, 3, 'Elemental', 'Start of your turn: If there is any Weather, gain 1 energy.', {
+  creature('Skywell Monk', 2, 1, 3, 'Elemental', 'Start of your turn: If there is any Weather, gain 1 energy.', {
     triggers: [{ on: 'turnStart', cond: (g) => g.weather() !== null, do: [energy(1)] }],
     aiValue: 1.5, roles: ['ramp', 'starter'], also: ['dragon', 'artifact'],
     use: 'Ramps you toward the Avatar as long as any sky is overhead, even the enemy\'s.',

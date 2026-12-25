@@ -48,7 +48,7 @@ t('rimeback-colossus', () => {
   const r = find(g, 'rimeback-colossus', 0, 'hand');
   expect(g.cost(r)).toBe(6);
   play(g, 'deep-frost');
-  expect(g.cost(r)).toBe(3);
+  expect(g.cost(r)).toBe(4);
 });
 t('sunflare-phoenix', () => {
   const g = duel({ gy: ['sunflare-phoenix'] }, {}, { field: 'scorching-sun' });
@@ -233,7 +233,7 @@ t('hollow-mimic', () => {
   const r = play(g, 'hollow-mimic', ['warren-mother']);
   end(g); end(g);
   expect(ids(g, 0).filter((x) => x === 'mouse').length).toBe(2);
-  expect(stats(g, r)).toBe('3/3');
+  expect(stats(g, r)).toBe('3/4');
   const h = duel({ hand: ['hollow-mimic'] }, { board: ['sanguine-duelist'] });
   const s = play(h, 'hollow-mimic', ['sanguine-duelist']);
   expect([h.has(s, KW.drain), h.canAttack(s)]).toEqual([true, true]);
@@ -344,7 +344,7 @@ t('grand-orrery', () => {
     end(g); end(g);
     return [hand(g), g.players[0].energy];
   };
-  expect([go(1), go(2)]).toEqual([[1, 5], [2, 6]]);
+  expect([go(0), go(1), go(2)]).toEqual([[1, 5], [2, 6], [2, 6]]);
 });
 t('clay-kiln', () => {
   const g = duel({ support: ['clay-kiln'] });
@@ -361,15 +361,15 @@ t('resonance-chamber', () => {
 t('wake-the-workshop', () => {
   const g = duel({ hand: ['wake-the-workshop'], support: ['resonance-chamber', 'clay-kiln', 'censer-of-quiet'] });
   play(g, 'wake-the-workshop');
-  expect(g.creatures(0).map((r) => stats(g, r))).toEqual(['5/5', '3/3', '1/1']);
+  expect(g.creatures(0).map((r) => stats(g, r))).toEqual(['4/4', '3/3', '1/1']);
   expect(g.players[0].support.length).toBe(3);
 });
 t('relic-golem', () => {
   const g = duel({ hand: ['relic-golem'], support: ['loaded-dice', 'loaded-dice', 'snarewire'] });
-  expect(g.cost(find(g, 'relic-golem', 0, 'hand'))).toBe(5);
+  expect(g.cost(find(g, 'relic-golem', 0, 'hand'))).toBe(4);
 });
 t('the-complete-catalogue', () => {
-  const nine = ['ember', 'molt', 'pack-howler', 'thornback-boar', 'verdict', 'gravewing', 'elder-grove-stag', 'runescale-wyrm', 'worldscar-dragon'];
+  const nine = ['ember', 'arc-bolt', 'pack-howler', 'thornback-boar', 'verdict', 'gravewing', 'elder-grove-stag', 'runescale-wyrm', 'worldscar-dragon'];
   const g = duel({ support: ['the-complete-catalogue'], gy: nine.slice(1) });
   end(g); end(g);
   expect(g.winner).toBeNull();
@@ -399,7 +399,7 @@ t('automaton-librarian', () => {
 t('melt-down', () => {
   const g = duel({ energy: 2, hand: ['melt-down'], support: ['resonance-chamber'] });
   play(g, 'melt-down');
-  expect([g.players[0].energy, hand(g), ids(g, 0, 'support')]).toEqual([6, 1, []]);
+  expect([g.players[0].energy, hand(g), ids(g, 0, 'support')]).toEqual([5, 1, []]);
 });
 t('blank-relic', () => {
   const g = duel({ hand: ['blank-relic'] }, { support: ['clay-kiln'] });
@@ -495,7 +495,7 @@ t('topsy-turvy-hat', () => {
   const seen = outcomes(80, (seed) => {
     const g = duel({ hand: ['worldscar-dragon', 'molt'], support: ['topsy-turvy-hat'] }, {}, { seed });
     end(g); end(g);
-    expect(g.cost(find(g, 'molt', 0, 'hand'))).toBe(1);
+    expect(g.cost(find(g, 'molt', 0, 'hand'))).toBe(2);
     return g.cost(find(g, 'worldscar-dragon', 0, 'hand'));
   });
   expect([Math.min(...seen), Math.max(...seen)]).toEqual([0, 8]);
@@ -751,4 +751,37 @@ t('open-market', () => {
   play(g, 'pack-howler');
   expect(cost()).toEqual([3]);
   expect(g.cost(g.players[1].hand[0])).toBe(3);
+});
+t('static-dynamo', () => {
+  const g = duel({ hand: ['static-dynamo'], energy: 5 });
+  play(g, 'static-dynamo');
+  expect(g.players[0].energy).toBe(3);
+});
+t('dragons-hoard', () => {
+  const g = duel({ hand: ['dragons-hoard'], energy: 2 });
+  play(g, 'dragons-hoard');
+  use(g, 'dragons-hoard');
+  expect(g.players[0].energy).toBe(2);
+});
+t('red-moon', () => {
+  const g = duel({ hand: ['red-moon'] });
+  play(g, 'red-moon');
+  expect([hp(g)[0], hand(g)]).toEqual([24, 1]);
+});
+t('open-market', () => {
+  const g = duel({ hand: ['open-market'] });
+  play(g, 'open-market');
+  expect(hand(g)).toBe(1);
+});
+t('moonlit-altar', () => {
+  const g = duel({ hand: ['moonlit-altar'] });
+  play(g, 'moonlit-altar');
+  expect(ids(g, 0)).toEqual(['candlebearer']);
+});
+t('wishing-well', () => {
+  expect([...outcomes(30, (seed) => {
+    const g = duel({ hand: ['wishing-well'] }, {}, { seed });
+    play(g, 'wishing-well');
+    return hand(g);
+  })].sort()).toEqual([0, 1]);
 });

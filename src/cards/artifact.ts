@@ -11,25 +11,25 @@ export const artifacts = pack('artifact', [
     use: 'Most build-around Artifacts cost 3 or less. This makes three copies feel like six.',
     risk: 'No target means a vanilla 2/2.',
   }),
-  artifact('Grand Orrery', 4, 'Start of your turn: If you control 3 or more Artifacts, draw a card and gain 1 energy.', {
-    triggers: [{ on: 'turnStart', cond: (g, c) => g.artifacts(c.p).length >= 3, do: [draw(1), energy(1)] }],
+  artifact('Grand Orrery', 3, 'Start of your turn: If you control another Artifact, draw a card and gain 1 energy.', {
+    triggers: [{ on: 'turnStart', cond: (g, c) => g.artifacts(c.p).length >= 2, do: [draw(1), energy(1)] }],
     aiValue: 2.5, roles: ['draw', 'ramp', 'build-around'],
     use: 'The heartbeat of the engine deck.',
-    risk: 'Counts itself, yet two more have to survive with it.',
+    risk: 'Three energy that do nothing until your next turn, and nothing at all alone.',
   }),
-  artifact('Clay Kiln', 3, 'Use (1): Summon a 2/2 Clay Golem.', {
-    active: { label: 'Fire a golem', cost: 1, cond: (g, c) => g.hasRoom(c.p), do: [token('clay-golem')] },
+  artifact('Clay Kiln', 3, 'Use (1): Summon a 2/2 Clay Golem with Guard.', {
+    active: { label: 'Fire a golem', cost: 1, cond: (g, c) => g.hasRoom(c.p), do: [token('clay-golem', 1, { kw: kw('guard') })] },
     aiValue: 2.5, roles: ['tokens', 'build-around'], also: ['machine', 'ritual', 'beast'],
-    use: 'A Machine body each turn for one energy: a host, a sacrifice, or a Banner carrier.',
+    use: 'A wall each turn for one energy, and also a Bolt-On host, a sacrifice, or a Banner carrier.',
     risk: 'Slow to pay off against rush decks.',
   }),
-  artifact('Resonance Chamber', 5, 'The abilities of your other Artifacts trigger an additional time.', {
+  artifact('Resonance Chamber', 4, 'The abilities of your other Artifacts trigger an additional time.', {
     statics: [{ k: 'flag', f: 'doubleRelics' }],
     legendary: true, aiValue: 3, roles: ['build-around', 'copy'],
     use: 'Doubles Uses and triggers alike: two golems, two coins, two draws, two sacrifices.',
     risk: 'Does nothing alone and takes a support slot. Sacrifice-this abilities are not doubled.',
   }),
-  spell('Wake the Workshop', 5, 'For each Artifact you control, summon a Machine with Attack and Health equal to its cost.', [
+  spell('Wake the Workshop', 4, 'For each Artifact you control, summon a Machine with Attack and Health equal to its cost.', [
     run((g, c) => {
       for (const r of g.artifacts(c.p)) {
         const n = g.i(r).def.cost;
@@ -46,7 +46,7 @@ export const artifacts = pack('artifact', [
     use: 'Your support row stands up and walks. The Artifacts stay in play.',
     risk: 'Needs three or more Artifacts to be worth a turn.',
   }),
-  creature('Relic Golem', 7, 5, 6, 'Machine', 'Guard. Costs 1 less for each Artifact you control.', {
+  creature('Relic Golem', 6, 5, 6, 'Machine', 'Guard. Costs 1 less for each Artifact you control.', {
     kw: kw('guard'), selfCost: (g, p) => -g.artifacts(p).length,
     roles: ['defense', 'cost control', 'bridge'], also: ['machine'],
     use: 'Protects you while the engine warms up. A fine Bolt-On host.',
@@ -73,13 +73,13 @@ export const artifacts = pack('artifact', [
     use: 'Slow damage that also clogs a support slot. Three of them strangle a Trap deck.',
     risk: 'Your opponent can sacrifice it or profit from the health loss.',
   }),
-  artifact('Twilight Hourglass', 4, 'Your start-of-turn abilities also trigger at the end of your turn.', {
+  artifact('Twilight Hourglass', 3, 'Your start-of-turn abilities also trigger at the end of your turn.', {
     statics: [{ k: 'flag', f: 'twilight' }],
     legendary: true, aiValue: 2.5, roles: ['build-around', 'copy'], also: ['dragon', 'machine', 'beast', 'chaos'],
-    use: 'A Clutch Egg hatches the turn you play it. Dynamos, Hoards, Orreries and Warrens all run double shifts.',
+    use: 'A Clutch Egg hatches the turn you play it. Hoards, Wheels, Orreries and Warrens all run double shifts.',
     risk: 'Energy gained at end of turn is mostly wasted. Pick triggers that make things.',
   }),
-  creature('Automaton Librarian', 3, 2, 3, 'Machine', 'After you play an Artifact, draw a card (twice per turn).', {
+  creature('Automaton Librarian', 3, 2, 4, 'Machine', 'After you play an Artifact, draw a card (twice per turn).', {
     triggers: [{ on: 'play', is: { type: 'artifact' }, max: 2, do: [draw(1)] }],
     aiValue: 1.5, roles: ['draw', 'build-around'], also: ['machine'],
     use: 'Artifacts replace themselves, so the engine assembles much faster.',

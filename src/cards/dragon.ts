@@ -5,11 +5,11 @@ import {
 
 /** Dragons climb a ladder made of the deck itself: every Evolve pulls the next rung out of your library. */
 export const dragon = pack('dragon', [
-  creature('Clutch Egg', 1, 0, 2, 'Dragon', 'Start of your turn: Evolve 2.', {
+  creature('Clutch Egg', 1, 0, 1, 'Dragon', 'Start of your turn: Evolve 2.', {
     triggers: [{ on: 'turnStart', do: [evolve('self', 2)] }],
     aiValue: 3, roles: ['starter', 'transform'],
     use: 'Hide it in the Backline on turn one and it becomes your best 3-cost Dragon for free. Your deck list decides what hatches.',
-    risk: 'Two health and a full turn of warning. Any ping, Ember or Reach creature breaks it.',
+    risk: 'One health and a full turn of warning. Any ping, Ember or Reach creature breaks it.',
   }),
   creature('Brood Tender', 2, 1, 3, 'Dragon', 'Arrival: Add a Dragon that costs 5 or more from your deck to your hand.', {
     play: [choose(q('deck', 'me', { tribe: 'Dragon', minCost: 5 }), 'best', 'Add a Dragon to your hand'), toHand('t')],
@@ -17,7 +17,7 @@ export const dragon = pack('dragon', [
     use: 'Finds the top end you want. Also a legal evolution for Clutch Egg, so a hatched Tender searches again.',
     risk: 'Tempo-poor body. Searching expensive cards early can clog your hand.',
   }),
-  creature('Thermal Drake', 3, 3, 4, 'Dragon', 'Frontline: has Guard. Backline: has Reach but -1 Attack.', {
+  creature('Thermal Drake', 3, 3, 3, 'Dragon', 'Frontline: has Guard. Backline: has Reach but -1 Attack.', {
     statics: [
       aura(undefined, { scope: 'self', kw: kw('guard'), cond: (g, c) => g.i(c.src).slot < 3 }),
       aura(undefined, { scope: 'self', kw: kw('reach'), atk: -1, cond: (g, c) => g.i(c.src).slot >= 3 }),
@@ -26,7 +26,7 @@ export const dragon = pack('dragon', [
     use: 'Two creatures in one card. Your free move each turn switches its job.',
     risk: 'Average stats in either row. It pays for flexibility.',
   }),
-  spell('Molt', 1, 'Evolve 2 a friendly creature.', [choose(mine(), 'help', 'Evolve 2 which creature?'), evolve('t', 2)], {
+  spell('Molt', 2, 'Evolve 2 a friendly creature.', [choose(mine(), 'help', 'Evolve 2 which creature?'), evolve('t', 2)], {
     roles: ['extender', 'transform'], also: ['beast', 'machine', 'undead', 'spell'],
     use: 'Works on every creature type, tokens included: a 1/1 Cogling becomes a real 3-cost Machine from your deck. Also a cheap spell for Surge.',
     risk: 'Needs a board and a matching creature left in the deck, otherwise it is only +2/+2.',
@@ -61,7 +61,8 @@ export const dragon = pack('dragon', [
     use: 'Looks at printed cost, so discounted giants still pay out. Chains one big turn into the next.',
     risk: 'Nothing happens until turn five or so. Dead in low-curve decks.',
   }),
-  artifact("Dragon's Hoard", 2, 'Start of your turn: Add a coin. Use: Sacrifice this and gain 1 energy per coin, plus 1.', {
+  artifact("Dragon's Hoard", 2, 'Arrival and start of your turn: Add a coin. Use: Sacrifice this and gain 1 energy per coin, plus 1.', {
+    play: [counter(1)],
     triggers: [{ on: 'turnStart', do: [counter(1)] }],
     active: { label: 'Spend the hoard', cost: 0, oneShot: true, cond: (g, c) => g.i(c.src).counters > 0, do: [
       { op: 'do', fn: (g, c) => { c.vars.coins = g.i(c.src).counters; } }, sac('self'), energy((_, c) => c.vars.coins + 1),
@@ -89,7 +90,7 @@ export const dragon = pack('dragon', [
     use: 'Three cheap spells make it a 4-cost 6/6. Brood Tender finds it for spell decks.',
     risk: 'Full price without a chain, and the chain costs cards.',
   }),
-  creature('Twinhead Regent', 7, 5, 6, 'Dragon', 'Arrival: Evolve 2 each of your other Dragons.', {
+  creature('Twinhead Regent', 7, 5, 5, 'Dragon', 'Arrival: Evolve 2 each of your other Dragons.', {
     play: [evolve(others({ tribe: 'Dragon' }), 2)],
     roles: ['finisher', 'transform', 'build-around'], also: ['illusion'],
     use: 'Every Whelp becomes a mid-size Dragon with its own Arrival. Copies of the Regent do it again.',

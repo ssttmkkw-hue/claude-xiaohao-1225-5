@@ -17,13 +17,13 @@ export const illusion = pack('illusion', [
     use: 'An extra attack, an extra Arrival, a free sacrifice and a Last Breath, all from one card.',
     risk: 'Needs something worth copying and a free slot.',
   }),
-  creature('Mirror Shade', 4, 2, 2, 'Phantom', 'Arrival: You may turn this into a copy of another creature.', {
+  creature('Mirror Shade', 4, 3, 3, 'Phantom', 'Arrival: You may turn this into a copy of another creature.', {
     play: [choose(anyone({ other: true }), 'best', 'Copy which creature?', { opt: true }), become('self', 't')],
     roles: ['copy', 'transform'], also: ['dragon', 'neutral'],
     use: 'Always as good as the best creature in play, buffs and all.',
     risk: 'Copied Arrivals do not trigger. Weak on an empty board.',
   }),
-  creature('Hollow Mimic', 3, 3, 3, 'Phantom', 'Arrival: Gain the keywords and abilities of another creature.', {
+  creature('Hollow Mimic', 3, 3, 4, 'Phantom', 'Arrival: Gain the keywords and abilities of another creature.', {
     play: [choose(anyone({ other: true }), 'best', 'Learn from which creature?', { opt: true }), grant('self', 't')],
     roles: ['copy', 'build-around'], also: ['machine', 'dragon', 'neutral'],
     use: 'Two engines of the same kind, or one body with several. Bolted-on parts are copied too.',
@@ -62,7 +62,7 @@ export const illusion = pack('illusion', [
     use: 'Afterimages and Hall of Mirrors stop being temporary. The copies stay forever.',
     risk: 'Useless without temporary creatures.',
   }),
-  field('Hall of Mirrors', 4, 'The first creature each player plays each turn also gives them a 1/1 Fleeting copy.', {
+  field('Hall of Mirrors', 2, 'The first creature each player plays each turn also gives them a 1/1 Fleeting copy.', {
     triggers: [
       { on: 'play', who: 'me', is: { type: 'creature' }, max: 1, cond: (g, c) => g.i(c.ev!.i).zone === 'board', do: [as([copy('it', 'board', 1, { stats: [1, 1], kw: kw('fleeting') })])] },
       { on: 'play', who: 'opp', is: { type: 'creature' }, max: 1, cond: (g, c) => g.i(c.ev!.i).zone === 'board', do: [as([copy('it', 'board', 1, { stats: [1, 1], kw: kw('fleeting') })])] },
@@ -71,7 +71,7 @@ export const illusion = pack('illusion', [
     use: 'Doubles one Arrival per turn and hands you a free sacrifice each time.',
     risk: 'Your opponent gets the same. Take more from it than they do.',
   }),
-  creature('Paper Decoy', 1, 0, 2, 'Phantom', 'Guard. Last Breath: Return this to your hand. It costs 1 more for the rest of the game.', {
+  creature('Paper Decoy', 1, 0, 3, 'Phantom', 'Guard. Last Breath: Return this to your hand. It costs 1 more for the rest of the game.', {
     kw: kw('guard'), selfCost: (g, _, i) => g.i(i).memo,
     lastBreath: [run((g, c) => { g.i(c.src).memo++; }), toHand('self')],
     roles: ['defense', 'recycling'], also: ['ritual', 'trap'],
@@ -93,7 +93,7 @@ export const illusion = pack('illusion', [
     use: 'Makes opponents pay for every spell twice, and fuels your own Surge.',
     risk: 'Blank against creature decks.',
   }),
-  spell('Thousandfold', 8, 'Fill your board with copies of a friendly creature.', [choose(mine(), 'best', 'Copy which creature?'), copy('t', 'board', 5)], {
+  spell('Thousandfold', 7, 'Fill your board with copies of a friendly creature.', [choose(mine(), 'best', 'Copy which creature?'), copy('t', 'board', 5)], {
     legendary: true, aiWhen: (g, p) => g.creatures(p).length <= 3 && g.creatures(p).some((r) => g.i(r).def.cost >= 3),
     roles: ['finisher', 'copy', 'build-around'], also: ['dragon', 'beast', 'neutral'],
     use: 'Up to five extra Arrivals at once. The question is not whether to win, but with what.',
@@ -104,7 +104,7 @@ export const illusion = pack('illusion', [
     use: 'Kills anything with 0 Attack, saves a wounded fighter, or turns a wall into a weapon.',
     risk: 'Situational by design.',
   }),
-  creature('Dream Harvester', 3, 2, 3, 'Phantom', 'Whenever a friendly token dies, draw a card (twice per turn).', {
+  creature('Dream Harvester', 3, 2, 4, 'Phantom', 'Whenever a friendly token dies, draw a card (twice per turn).', {
     triggers: [{ on: 'death', is: { token: true }, max: 2, do: [draw(1)] }],
     aiValue: 2, roles: ['draw', 'build-around', 'bridge'], also: ['beast', 'ritual', 'machine'],
     use: 'Fleeting copies, Mice and Coglings all pay out when they go. Pairs with any sacrifice outlet.',

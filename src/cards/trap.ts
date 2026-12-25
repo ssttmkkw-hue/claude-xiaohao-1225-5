@@ -24,12 +24,12 @@ export const traps = pack('trap', [
     use: 'Catches revived and evolved giants just as well as played ones.',
     risk: 'Its Arrival has already happened. Swarms walk right over it.',
   }),
-  trap('Counterscript', 3, 'When your opponent casts a spell: Negate it.', { on: 'spellDeclare', do: [negate] }, {
+  trap('Counterscript', 2, 'When your opponent casts a spell: Negate it.', { on: 'spellDeclare', do: [negate] }, {
     roles: ['disruption', 'control'],
     use: 'Wrecks decks that lean on one key spell.',
     risk: 'A free Ember or Spare Part baits it out.',
   }),
-  trap('Mirrored Ward', 4, 'When an enemy attacks your hero: Stop the attack and deal the attacker\'s Attack to all enemy Frontline creatures.', {
+  trap('Mirrored Ward', 3, 'When an enemy attacks your hero: Stop the attack and deal the attacker\'s Attack to all enemy Frontline creatures.', {
     on: 'attack', cond: (_, c) => isHero(c.ev!.tgt!), do: [run((g, c) => { c.vars.a = g.atk(c.ev!.i); }), negate, dmg((_, c) => c.vars.a, foes({ row: 0 }))],
   }, {
     roles: ['defense', 'removal', 'control'],
@@ -51,7 +51,7 @@ export const traps = pack('trap', [
     risk: 'Opponents who notice simply play three cards per turn.',
   }),
   trap('Sealed Letter', 1, 'At the end of your opponent\'s turn: Draw 2 cards.', { on: 'turnEnd', do: [draw(2)] }, {
-    roles: ['draw', 'bridge'], also: ['neutral'],
+    aiValue: 2.5, roles: ['draw', 'bridge'], also: ['neutral'],
     use: 'Looks exactly like danger. Triggers everything that cares about Traps springing, every time.',
     risk: 'Slow, and Nullblade Courier can intercept it.',
   }),
@@ -66,8 +66,8 @@ export const traps = pack('trap', [
     use: 'Holds the Frontline while your Traps do the work.',
     risk: 'Mostly a wall.',
   }),
-  artifact("Trapsmith's Ledger", 2, 'Whenever one of your Traps springs, draw a card and gain 1 health.', {
-    triggers: [{ on: 'trapSprung', do: [draw(1), { op: 'heal', n: 1, to: q('hero', 'me') }] }],
+  artifact("Trapsmith's Ledger", 2, 'Whenever one of your Traps springs, draw a card and heal 2 health.', {
+    triggers: [{ on: 'trapSprung', do: [draw(1), { op: 'heal', n: 2, to: q('hero', 'me') }] }],
     aiValue: 2, roles: ['draw', 'build-around'], also: ['artifact'],
     use: 'Turns one-for-one answers into card advantage.',
     risk: 'Takes one of five support slots your Traps also need.',
@@ -78,7 +78,7 @@ export const traps = pack('trap', [
     use: 'A Trap deck that never runs out. More different Traps means more surprises.',
     risk: 'She has to survive your opponent\'s turn.',
   }),
-  field('Law of Small Blades', 3, 'Creatures with 5 or more Attack can\'t attack.', {
+  field('Law of Small Blades', 2, 'Creatures with 5 or more Attack can\'t attack.', {
     statics: [{ k: 'flag', f: 'smallBlades', who: 'any' }],
     aiValue: 1.5, roles: ['control', 'build-around', 'tech'], also: ['beast', 'machine', 'neutral'],
     use: 'Build with many small attackers and watch dragons sulk. The Whelp army\'s revenge.',

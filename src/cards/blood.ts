@@ -24,17 +24,17 @@ export const blood = pack('blood', [
     use: 'Skips ahead two turns, once. It is also a free spell for Surge.',
     risk: 'Costs a card and health for pure tempo.',
   }),
-  creature('Scarred Zealot', 2, 2, 3, ['Demon', 'Cultist'], 'Whenever you lose health on your turn, gain +1/+1 (3 times per turn).', {
-    triggers: [{ on: 'loseHp', cond: myTurn, max: 3, do: [buff('self', 1, 1)] }],
+  creature('Scarred Zealot', 2, 2, 3, ['Demon', 'Cultist'], 'Whenever you lose health on your turn, gain +1/+1 (twice per turn).', {
+    triggers: [{ on: 'loseHp', cond: myTurn, max: 2, do: [buff('self', 1, 1)] }],
     aiValue: 1.5, roles: ['buff', 'build-around'],
     use: 'Turns every painful card into permanent stats.',
     risk: 'Bounces off a single hard removal.',
   }),
-  creature('Sanguine Duelist', 5, 4, 3, 'Demon', 'Swift, Drain. Costs 2 less if you lost health this turn.', {
+  creature('Sanguine Duelist', 5, 4, 2, 'Demon', 'Swift, Drain. Costs 2 less if you lost health this turn.', {
     kw: kw('swift', 'drain'), selfCost: (g, p) => (g.active === p && g.players[p].lost > 0 ? -2 : 0),
     roles: ['finisher', 'healing', 'cost control'], also: ['weather'],
     use: 'Wins back the health you just spent. Buff its Attack for swings of ten or more.',
-    risk: 'Three health.',
+    risk: 'Two health. Almost any attack or ping answers it.',
   }),
   artifact("Butcher's Altar", 2, 'Use (0): Sacrifice a creature. Draw a card and lose 1 health.', {
     active: { label: 'Sacrifice', cost: 0, do: [choose(mine(), 'fodder', 'Sacrifice which creature?'), sac('t'), draw(1), lose(1)] },
@@ -106,7 +106,8 @@ export const blood = pack('blood', [
     use: 'Buys time and triggers healing cards.',
     risk: 'Three damage stops being enough by mid-game.',
   }),
-  field('Red Moon', 3, 'Start of each turn: That player loses 1 health and draws a card.', {
+  field('Red Moon', 3, 'Arrival and start of each turn: That player loses 1 health and draws a card.', {
+    play: [lose(1), draw(1)],
     triggers: [{ on: 'turnStart', who: 'any', do: [as([lose(1), draw(1)])] }],
     aiValue: 0.5, roles: ['draw', 'build-around'], also: ['chaos', 'neutral'],
     use: 'Everyone gets the same deal, but only your deck profits from the pain.',

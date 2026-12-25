@@ -15,8 +15,13 @@ describe('setup and turns', () => {
     g.apply({ t: 'mulligan', ids: [] });
     expect(g.turn).toBe(1);
     expect(g.active).toBe(0);
-    expect(g.players[0].hand.length).toBe(6);
+    // The first player skips the first draw. The second gets a sixth card and one extra energy.
+    expect(g.players[0].hand.length).toBe(5);
     expect(g.players[0].energy).toBe(1);
+    g.apply({ t: 'end' });
+    expect(g.players[1].hand.length).toBe(7);
+    expect(g.players[1].energy).toBe(2);
+    expect(g.players[1].maxEnergy).toBe(1);
   });
   it('raises energy by one per own turn, capped at 10', () => {
     const g = Game.create({ decks: [deck, deck], seed: 5, first: 0, skipMulligan: true });

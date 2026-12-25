@@ -46,12 +46,12 @@ export const spells = pack('spell', [
     use: 'Every free spell becomes damage: Embers, Spare Parts, Borrowed Sparks.',
     risk: 'Random targets and a fragile body. Capped at 8 triggers per turn.',
   }),
-  spell('Encore', 5, 'Cast copies of up to 5 other spells you cast this turn. Their targets are chosen for you.', [{ op: 'encore' }], {
+  spell('Encore', 3, 'Cast copies of up to 3 other spells you cast this turn. Their targets are chosen for you.', [{ op: 'encore' }], {
     legendary: true, can: (g, p) => g.players[p].spellIds.length > 0,
     aiWhen: (g, p) => g.players[p].spellIds.length >= 2,
     roles: ['finisher', 'build-around', 'copy'], also: ['blood', 'chaos'],
-    use: 'The payoff for one gigantic turn. Copy rituals, card draw, burn or worse ideas.',
-    risk: 'Expensive, needs setup in the same turn, and copies choose their own targets.',
+    use: 'The payoff for one gigantic turn. It copies the last three spells, so order matters: rituals, card draw, burn or worse ideas.',
+    risk: 'Needs setup in the same turn, and copies choose their own targets.',
   }),
   artifact('Echoing Loom', 3, 'The second spell you cast each turn returns to your hand.', {
     triggers: [{ on: 'spell', max: 1, cond: (g, c) => c.ev!.n === 2 && g.i(c.ev!.i).zone === 'gy', do: [toHand('it')] }],

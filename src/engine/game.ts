@@ -8,6 +8,8 @@ import {
 } from './types';
 
 export const RULES = {
+  /** Extra energy for the second player's first turn. */
+  secondEnergy: 1,
   hp: 25, deck: 30, hand: 5, maxHand: 10, maxEnergy: 10, front: 3, slots: 6, support: 5,
   /** One card's abilities can trigger this many times per turn: the visible guard against infinite loops. */
   triggerCap: 8,
@@ -78,6 +80,8 @@ export class Game {
       const n = RULES.hand + (p === g.first ? 0 : 1);
       for (let k = 0; k < n && g.players[p].deck.length; k++) g.toZone(g.players[p].deck[g.players[p].deck.length - 1], 'hand');
     }
+    // Going second: one more card (above) and one extra energy on the first turn.
+    g.players[other(g.first)].stored = RULES.secondEnergy;
     if (cfg.skipMulligan) {
       g.players[0].mulliganed = g.players[1].mulliganed = true;
       g.begin();

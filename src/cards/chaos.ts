@@ -131,7 +131,8 @@ export const chaos = pack('chaos', [
     use: 'The steadiest source of rolls, so she and Lady Sixfold are close friends.',
     risk: 'One time in three, on average.',
   }),
-  field('Wishing Well', 2, 'Start of each turn: That player rolls a die. On 4 or more, they draw a card.', {
+  field('Wishing Well', 2, 'Arrival and start of each turn: That player rolls a die. On 4 or more, they draw a card.', {
+    play: [roll, iff((g, c) => rolled(g, c) >= 4, [draw(1)])],
     triggers: [{ on: 'turnStart', who: 'any', do: [as([roll, iff((g, c) => rolled(g, c) >= 4, [draw(1)])])] }],
     aiValue: 0.5, roles: ['draw', 'build-around'], also: ['neutral'],
     use: 'Even for both players, unless your dice are loaded.',

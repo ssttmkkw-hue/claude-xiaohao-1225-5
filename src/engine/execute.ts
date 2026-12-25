@@ -505,7 +505,7 @@ export function execute(g: Game, op: Op, c: Ctx): void {
       }
       return;
     case 'encore':
-      for (const id of me.spellIds.slice(-5)) {
+      for (const id of me.spellIds.slice(-3)) {
         const x = ctxFor(c.src, p);
         x.auto = true;
         g.queue.push({ ops: card(id).play ?? [], pc: 0, c: x });
@@ -568,7 +568,9 @@ export function execute(g: Game, op: Op, c: Ctx): void {
       if (g.logs) g.note('turn', `Turn ${g.turn}: ${g.names[g.active]} has ${pl.energy} energy.`);
       return;
     }
-    case '_turnDraw': g.draw(g.active, 1); return;
+    // Whoever goes first skips the first draw. With the second player's extra card and energy
+    // this keeps the first-player win rate near 50% in simulation.
+    case '_turnDraw': if (g.turn > 1) g.draw(g.active, 1); return;
   }
 }
 

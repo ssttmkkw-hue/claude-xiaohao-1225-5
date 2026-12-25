@@ -110,7 +110,8 @@ export const ritual = pack('ritual', [
     use: 'Seals can be played, milled, discarded or sacrificed. The Black Invocation can summon the god straight from your deck.',
     risk: 'Five specific cards. Banish one Seal and the prophecy fails.',
   }),
-  field('Moonlit Altar', 2, 'The first time each player sacrifices a creature each turn, they draw a card.', {
+  field('Moonlit Altar', 2, 'Arrival: Summon a 1/1 Candlebearer. The first time each player sacrifices a creature each turn, they draw a card.', {
+    play: [token('candlebearer')],
     triggers: [
       { on: 'sacrifice', who: 'me', is: { type: 'creature' }, max: 1, do: [draw(1)] },
       { on: 'sacrifice', who: 'opp', is: { type: 'creature' }, max: 1, do: [as([draw(1)])] },
@@ -127,10 +128,10 @@ export const ritual = pack('ritual', [
     use: 'Sacrifice the same creature every turn. Last Breath now, Arrival later. Works with borrowed creatures only for their owner.',
     risk: 'Tokens don\'t return, and she must survive each turn.',
   }),
-  creature('Azhkar, the Maw Beneath', 10, 9, 9, 'Demon', 'Overrun. Arrival: Destroy all enemy creatures that cost 4 or less.', {
+  creature('Azhkar, the Maw Beneath', 9, 8, 8, 'Demon', 'Overrun. Arrival: Destroy all enemy creatures that cost 4 or less.', {
     kw: kw('overrun'), play: [destroy(foes({ maxCost: 4 }))],
     legendary: true, roles: ['finisher'], also: ['undead', 'blood', 'chaos'],
-    use: 'Nobody pays ten. Revive it, invoke it, pour it from the Chalice or pay in blood.',
+    use: 'Hardly anyone pays nine. Revive it, invoke it, pour it from the Chalice or pay in blood.',
     risk: 'A dead card if the shortcut never comes.',
   }),
   spell('Procession of Candles', 3, 'Summon three 1/1 Candlebearers.', [token('candlebearer', 3)], {

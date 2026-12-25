@@ -52,11 +52,11 @@ export const neutral = pack('neutral', [
     use: 'Evolves into anything, bolts like a Machine, howls like a Beast, ignores Weather and feeds Muster the Forgotten.',
     risk: 'No text of its own beyond that.',
   }),
-  creature('Nullblade Courier', 3, 3, 2, 'Phantom', 'Arrival: Destroy an enemy Artifact or face-down card.', {
+  creature('Nullblade Courier', 3, 3, 3, 'Phantom', 'Arrival: Destroy an enemy Artifact or face-down card.', {
     play: [choose(q('support', 'opp'), 'harm', 'Destroy which card?'), destroy('t')],
     roles: ['tech', 'disruption'], also: ['illusion'],
     use: 'Breaks engines, alternative win conditions and nerves.',
-    risk: 'Only a 3/2 if there is nothing to break.',
+    risk: 'Only a plain 3/3 if there is nothing to break.',
   }),
   artifact('Censer of Quiet', 1, 'Use (0): Sacrifice this. Banish your opponent\'s graveyard and draw a card.', {
     active: { label: 'Light the censer', cost: 0, oneShot: true, do: [sac('self'), banish(q('gy', 'opp')), draw(1)] },
@@ -119,9 +119,10 @@ export const neutral = pack('neutral', [
     use: 'Build a deck of spells, Traps and Artifacts with a single hero on the field.',
     risk: 'One removal and you start again from nothing.',
   }),
-  field('Open Market', 2, 'The first card each player plays each turn costs 1 less.', {
+  field('Open Market', 2, 'Arrival: Draw a card. The first card each player plays each turn costs 1 less.', {
+    play: [draw(1)],
     statics: [costs(undefined, -1, 'any', (g, c) => g.players[g.i(c.each).owner].cards === 0)],
-    aiValue: 0.5, roles: ['cost control'], also: ['spell', 'machine', 'blood'],
+    aiValue: 0.5, roles: ['cost control', 'draw'], also: ['spell', 'machine', 'blood'],
     use: 'Smooth turns for everyone. You benefit first because you planned for it.',
     risk: 'Perfectly fair, which is a problem if you are behind.',
   }),

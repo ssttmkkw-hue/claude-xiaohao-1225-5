@@ -34,8 +34,8 @@ export const machine = pack('machine', [
     use: 'Free, or better than free, on a built-up board. Bounce it or copy it for burst energy.',
     risk: 'Useless first card on the board.',
   }),
-  creature('Static Dynamo', 3, 0, 4, 'Machine', 'Start of your turn: Gain 1 energy.', {
-    triggers: [{ on: 'turnStart', do: [energy(1)] }],
+  creature('Static Dynamo', 3, 0, 4, 'Machine', 'Arrival and start of your turn: Gain 1 energy.', {
+    play: [energy(1)], triggers: [{ on: 'turnStart', do: [energy(1)] }],
     aiValue: 3.5, roles: ['ramp', 'starter'], also: ['artifact', 'dragon', 'ritual'],
     use: 'Any expensive deck wants this in the Backline. Bolt-Ons turn the battery into a fighter later.',
     risk: 'No Attack, no pressure. Opponents who race ignore it.',

@@ -21,8 +21,8 @@ t('brood-tender', () => {
 t('thermal-drake', () => {
   const g = duel({ board: ['thermal-drake', '', '', '', 'thermal-drake'] });
   const [f, b] = g.creatures(0);
-  expect([g.has(f, KW.guard), g.has(f, KW.reach), stats(g, f)]).toEqual([true, false, '3/4']);
-  expect([g.has(b, KW.guard), g.has(b, KW.reach), stats(g, b)]).toEqual([false, true, '2/4']);
+  expect([g.has(f, KW.guard), g.has(f, KW.reach), stats(g, f)]).toEqual([true, false, '3/3']);
+  expect([g.has(b, KW.guard), g.has(b, KW.reach), stats(g, b)]).toEqual([false, true, '2/3']);
 });
 t('molt', () => {
   const g = duel({ hand: ['molt', 'molt'], board: ['cogling', 'toad'], deck: ['overclocker', 'arc-cannon', 'colossus-frame'] });
@@ -103,6 +103,7 @@ t('vharoth-the-first-flame', () => {
   play(g, 'molt'); play(g, 'molt');
   const v = find(g, 'vharoth-the-first-flame', 0, 'hand');
   expect(g.cost(v)).toBe(8);
+  g.players[0].energy = 8;
   play(g, 'vharoth-the-first-flame');
   expect(g.canAttack(v)).toBe(true);
 });
@@ -327,9 +328,9 @@ t('borrowed-spark', () => {
   expect([g.players[0].energy, g.players[0].hand.length]).toEqual([5, 1]);
 });
 t('rune-recall', () => {
-  const g = duel({ hand: ['rune-recall'], gy: ['molt', 'arc-bolt', 'skybreak', 'quick-study'] });
-  play(g, 'rune-recall', ['molt', 'quick-study']);
-  expect(ids(g, 0, 'hand')).toEqual(['molt', 'quick-study']);
+  const g = duel({ hand: ['rune-recall'], gy: ['inversion', 'molt', 'arc-bolt', 'skybreak', 'quick-study'] });
+  play(g, 'rune-recall', ['inversion', 'quick-study']);
+  expect(ids(g, 0, 'hand')).toEqual(['inversion', 'quick-study']);
 });
 t('adept-of-the-second-verse', () => {
   const g = duel({ hand: ['ember', 'ember', 'ember'], board: ['adept-of-the-second-verse'] });
@@ -539,7 +540,7 @@ t('patient-sentinel', () => {
 t('trapsmiths-ledger', () => {
   const g = duel({ board: ['pack-howler'] }, { support: ['trapsmiths-ledger', 'snarewire'], hp: 20 });
   g.apply({ t: 'attack', i: find(g, 'pack-howler', 0), tgt: EN });
-  expect([g.players[1].hand.length, g.players[1].hp]).toEqual([1, 21]);
+  expect([g.players[1].hand.length, g.players[1].hp]).toEqual([1, 22]);
 });
 t('ysolde-keeper-of-keys', () => {
   const g = duel({ board: ['pack-howler'] }, { board: ['ysolde-keeper-of-keys'], support: ['snarewire'], deck: ['snarewire', 'pitfall', 'mouse'] });
