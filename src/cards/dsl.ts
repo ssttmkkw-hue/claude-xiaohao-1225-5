@@ -29,6 +29,9 @@ export const weatherIs = (id: string): Cond => (g) => g.weather() === id;
 export const myTurn: Cond = (g, c) => g.active === c.p;
 export const inGy = (is: Filter) => count(q('gy', 'me', is));
 
+/** Enemy creatures a card may choose. */
+export const exposed = (g: Game, p: PlayerId) => g.creatures((1 - p) as PlayerId).filter((r) => !g.has(r, KW.veil)).length;
+
 // ---------- verbs ----------
 export const kw = (...k: Keyword[]) => k.reduce((a, b) => a | KW[b], 0);
 export const draw = (n: Num = 1, who: Who = 'me'): Op => ({ op: 'draw', n, who });
@@ -105,6 +108,7 @@ export interface Extra {
   triggers?: Trigger[];
   active?: Ability;
   statics?: Static[];
+  needsRoom?: boolean;
   selfCost?: (g: Game, p: PlayerId, i: Ref) => number;
   can?: (g: Game, p: PlayerId) => boolean;
   aiValue?: number;
@@ -117,7 +121,7 @@ function base(name: string, cost: number, type: CardDef['type'], text: string, o
   return {
     id: slug(name), name, cost, type, atk: 0, hp: 0, tribes: [], sub: o.sub, kw: o.kw ?? 0, text, also: o.also ?? [],
     legendary: o.legendary ?? false, echo: o.echo, play: o.play, lastBreath: o.lastBreath, triggers: o.triggers ?? [],
-    active: o.active, statics: o.statics ?? [], selfCost: o.selfCost, can: o.can, roles: o.roles ?? [], use: o.use ?? '',
+    active: o.active, statics: o.statics ?? [], selfCost: o.selfCost, can: o.can, needsRoom: o.needsRoom, roles: o.roles ?? [], use: o.use ?? '',
     risk: o.risk ?? '', aiValue: o.aiValue, aiWhen: o.aiWhen, aiProgress: o.aiProgress, byEvent: {},
   };
 }

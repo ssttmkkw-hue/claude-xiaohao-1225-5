@@ -28,7 +28,7 @@ export const spells = pack('spell', [
     risk: 'A wasted card outside of a chain.',
   }),
   spell('Rune Recall', 2, 'Return up to 2 spells that cost 1 or less from your graveyard to your hand.', [
-    choose(q('gy', 'me', { type: 'spell', maxCost: 1 }), 'best', 'Return up to 2 spells', { n: 2 }), toHand('t'),
+    choose(q('gy', 'me', { type: 'spell', maxCost: 1 }), 'best', 'Return up to 2 spells', { n: 2, opt: true }), toHand('t'),
   ], {
     roles: ['recycling', 'extender'], also: ['undead', 'blood'],
     use: 'Doubles the chain. Milled spells are fair game, and each one leaving the graveyard is a trigger.',
@@ -47,13 +47,13 @@ export const spells = pack('spell', [
     risk: 'Random targets and a fragile body. Capped at 8 triggers per turn.',
   }),
   spell('Encore', 3, 'Cast copies of up to 3 other spells you cast this turn. Their targets are chosen for you.', [{ op: 'encore' }], {
-    legendary: true, can: (g, p) => g.players[p].spellIds.length > 0,
+    legendary: true, can: (g, p) => g.players[p].spellIds.some((s) => s !== 'encore'),
     aiWhen: (g, p) => g.players[p].spellIds.length >= 2,
     roles: ['finisher', 'build-around', 'copy'], also: ['blood', 'chaos'],
     use: 'The payoff for one gigantic turn. It copies the last three spells, so order matters: rituals, card draw, burn or worse ideas.',
-    risk: 'Needs setup in the same turn, and copies choose their own targets.',
+    risk: 'Needs setup in the same turn, copies choose their own targets, and it never copies another Encore.',
   }),
-  artifact('Echoing Loom', 3, 'The second spell you cast each turn returns to your hand.', {
+  artifact('Echoing Loom', 3, 'The second spell you cast each turn returns to your hand (not tokens).', {
     triggers: [{ on: 'spell', max: 1, cond: (g, c) => c.ev!.n === 2 && g.i(c.ev!.i).zone === 'gy', do: [toHand('it')] }],
     aiValue: 2.5, roles: ['recycling', 'build-around'], also: ['artifact'],
     use: 'Sequence matters: cast a filler first and the spell you love second, every single turn.',
@@ -66,7 +66,7 @@ export const spells = pack('spell', [
     risk: 'Shows three at random, so it is no perfect tutor.',
   }),
   creature('Unwritten Dragon', 2, 1, 4, ['Dragon', 'Mage'], 'After you cast 5 spells with this in play, it becomes a 7/7 Inkwyrm with Veil.', {
-    triggers: [{ on: 'spell', do: [counter(1), iff((g, c) => g.i(c.src).counters >= 5 && g.i(c.src).def.id === 'unwritten-dragon', [transform('self', 'inkwyrm')])] }],
+    triggers: [{ on: 'spell', do: [counter(1), iff((g, c) => g.i(c.src).counters >= 5, [transform('self', 'inkwyrm')])] }],
     aiValue: 2, roles: ['build-around', 'transform', 'bridge'], also: ['dragon'],
     use: 'A quest with a body. Free spells finish the story in two or three turns.',
     risk: 'Silence or removal erases the progress.',

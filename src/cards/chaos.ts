@@ -83,7 +83,7 @@ export const chaos = pack('chaos', [
     risk: 'Your best creature may turn into a clown.',
   }),
   spell('Reckless Gamble', 2, 'Discard your hand. Draw that many cards, plus 1.', [
-    run((g, c) => { c.vars.n = g.players[c.p].hand.length + 1; }), discard(q('hand', 'me')), draw((_, c) => Math.min(8, c.vars.n)),
+    run((g, c) => { c.vars.n = g.players[c.p].hand.length + 1; }), discard(q('hand', 'me')), draw((_, c) => c.vars.n),
   ], {
     aiWhen: (g, p) => g.players[p].hand.length >= 2 && g.players[p].hand.length <= 6,
     roles: ['draw', 'graveyard filler', 'high risk'], also: ['undead', 'spell'],
@@ -97,7 +97,7 @@ export const chaos = pack('chaos', [
     risk: 'Sometimes it rolls exactly the printed cost.',
   }),
   creature('Lady Sixfold', 5, 3, 6, 'Fey', 'Whenever you roll a 6, draw a card and give her a star. At 4 stars, you win.', {
-    triggers: [{ on: 'roll', cond: (_, c) => c.ev!.n === 6, do: [counter(1), draw(1), iff((g, c) => g.i(c.src).counters >= 4 && g.i(c.src).def.id === 'lady-sixfold', [win])] }],
+    triggers: [{ on: 'roll', cond: (_, c) => c.ev!.n === 6, do: [counter(1), draw(1), iff((g, c) => g.i(c.src).counters >= 4, [win])] }],
     legendary: true, aiValue: 2.5, aiProgress: (g, p) => Math.max(0, ...g.creatures(p).filter((r) => g.i(r).def.id === 'lady-sixfold').map((r) => g.i(r).counters / 4)),
     roles: ['alt win', 'build-around', 'draw'], also: ['neutral'],
     use: 'Roll as often as you can with dice as loaded as possible.',

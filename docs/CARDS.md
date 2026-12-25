@@ -35,6 +35,8 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 - **Freeze**: The creature misses its next attack.
 - **Banish**: Remove from the duel completely. No Last Breath, no graveyard.
 - **Transform**: Become a different card. Arrival and Last Breath do not trigger.
+- **Use**: Pay the energy in brackets for this effect. Once per turn.
+- **Token**: A creature or card made by another card. It ceases to exist when it leaves play.
 - **Trap**: Set face-down. It springs by itself on your opponent's turn, the first time its condition is met.
 - **Weather**: A Field that affects both sides. It never affects Elementals.
 - **Seal**: Four different cards. Together in your graveyard, they matter to The Unsealed God.
@@ -208,7 +210,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: starter, graveyard filler. Bridges to Ritual, Spell
 - Why play it: Turns the top of your deck into graveyard options. Echo cards and Seals love being milled.
-- Works with: [River of Return](#river-of-return), [Vacant Crown](#vacant-crown), [Keeper of the Last Page](#keeper-of-the-last-page), [Seal of Brass](#seal-of-brass)
+- Works with: [River of Return](#river-of-return), [Vacant Crown](#vacant-crown), [Afterimage](#afterimage), [Recurring Dream](#recurring-dream)
 - Balance: Blind. It may bury the card you needed in hand.
 
 ### Restless Bones
@@ -226,12 +228,12 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: starter, search, graveyard filler. Bridges to Dragon, Ritual
 - Why play it: Half a tutor: a creature in the graveyard is a creature in reach. Pick by what revives it.
-- Works with: [River of Return](#river-of-return), [Seal of Brass](#seal-of-brass), [Rune Recall](#rune-recall), [Seal of Bone](#seal-of-bone)
+- Works with: [River of Return](#river-of-return), [Afterimage](#afterimage), [Recurring Dream](#recurring-dream), [Hall of Mirrors](#hall-of-mirrors)
 - Balance: The other half of the combo still has to show up. Graveyard hate punishes it.
 
 ### River of Return
 
-**2 energy, Field.** Arrival: Return a creature from your graveyard to your hand. The first creature each player loses each turn returns to its owner's hand.
+**2 energy, Field.** Arrival: Return a creature from your graveyard to your hand. The first non-token creature each player loses each turn returns to its owner's hand.
 
 - Role: recycling, build-around. Bridges to Ritual, Blood, Beast
 - Why play it: Symmetrical on paper. You are the one sacrificing creatures with strong Arrivals every turn.
@@ -262,12 +264,12 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: tech, disruption, buff. Bridges to Beast
 - Why play it: Eats the enemy's revival targets, or your own cards to feed Barrow Architect.
-- Works with: [Alpha Tusker](#alpha-tusker), [Motley Captain](#motley-captain), [Muster the Forgotten](#muster-the-forgotten), [Strip for Parts](#strip-for-parts)
+- Works with: [Alpha Tusker](#alpha-tusker), [Motley Captain](#motley-captain), [Muster the Forgotten](#muster-the-forgotten), [Afterimage](#afterimage)
 - Balance: A plain 2/3 on turn three.
 
 ### Marrow Collector
 
-**3 energy, 2/4 Undead.** Whenever another friendly creature dies, your next creature this turn costs 1 less.
+**3 energy, 2/4 Undead.** Whenever another friendly creature dies, your next creature this turn costs 1 less (4 times per turn).
 
 - Role: extender, cost control, build-around. Bridges to Ritual, Machine, Beast
 - Why play it: Sacrifice three tokens, then drop something enormous. The discount stacks until you play a creature.
@@ -449,7 +451,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 ### Scrap Magnet
 
-**4 energy, 3/3 Machine.** Arrival: Take control of an enemy Artifact.
+**4 energy, 3/3 Machine.** Arrival: If you have a free support slot, take control of an enemy Artifact.
 
 - Role: tech, disruption. Bridges to Artifact, Illusion
 - Why play it: Best answer to Artifact engines: keep the engine.
@@ -509,7 +511,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: draw, extender. Bridges to Neutral
 - Why play it: Cast it second. Any deck with a few free spells can run it.
-- Works with: [Keeper of the Last Page](#keeper-of-the-last-page), [Borrowed Spark](#borrowed-spark), [Arc Bolt](#arc-bolt), [Open Market](#open-market)
+- Works with: [Borrowed Spark](#borrowed-spark), [Arc Bolt](#arc-bolt), [Open Market](#open-market), [Automaton Librarian](#automaton-librarian)
 - Balance: A slow cantrip on its own.
 
 ### Spark Scribe
@@ -518,7 +520,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: starter, extender. Bridges to Chaos, Dragon
 - Why play it: The Ember is a free spell to switch Surge on whenever you need it.
-- Works with: [Vacant Crown](#vacant-crown), [River of Return](#river-of-return), [Great Migration](#great-migration), [Afterimage](#afterimage)
+- Works with: [Vacant Crown](#vacant-crown), [River of Return](#river-of-return), [Afterimage](#afterimage), [Recurring Dream](#recurring-dream)
 - Balance: Both halves are small.
 
 ### Adept of the Second Verse
@@ -550,7 +552,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 ### Echoing Loom
 
-**3 energy, Artifact.** The second spell you cast each turn returns to your hand.
+**3 energy, Artifact.** The second spell you cast each turn returns to your hand (not tokens).
 
 - Role: recycling, build-around. Bridges to Artifact
 - Why play it: Sequence matters: cast a filler first and the spell you love second, every single turn.
@@ -564,7 +566,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 - Role: finisher, build-around, copy. Bridges to Blood, Chaos
 - Why play it: The payoff for one gigantic turn. It copies the last three spells, so order matters: rituals, card draw, burn or worse ideas.
 - Works with: [Crimson Tithe](#crimson-tithe), [Strip for Parts](#strip-for-parts), [Cull the Weak](#cull-the-weak), [Blood Price](#blood-price)
-- Balance: Needs setup in the same turn, and copies choose their own targets.
+- Balance: Needs setup in the same turn, copies choose their own targets, and it never copies another Encore.
 
 ### Index Owl
 
@@ -642,11 +644,11 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 ### Great Migration
 
-**2 energy, Spell.** Return up to 3 friendly creatures to your hand. They cost 2 less this turn.
+**2 energy, Spell.** Return up to 3 of your own creatures (not tokens) to your hand. They cost 2 less this turn.
 
 - Role: extender, recycling, build-around. Bridges to Illusion, Spell, Machine
 - Why play it: Replay a hand full of Arrivals for almost nothing. Cheap creatures become free.
-- Works with: [Twinhead Regent](#twinhead-regent), [Avatar of Four Winds](#avatar-of-four-winds), [The Unsealed God](#the-unsealed-god), [Azhkar, the Maw Beneath](#azhkar-the-maw-beneath)
+- Works with: [Runescale Wyrm](#runescale-wyrm), [Ruinous Thesis](#ruinous-thesis), [Borrowed Spark](#borrowed-spark), [Arc Bolt](#arc-bolt)
 - Balance: Costs a card and leaves you exposed if you can't replay everything.
 
 ### Pack Howler
@@ -736,7 +738,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: draw. Bridges to Machine, Ritual, Illusion
 - Why play it: Refills the hand of any deck that goes wide.
-- Works with: [Keeper of the Last Page](#keeper-of-the-last-page), [Recurring Dream](#recurring-dream), [Clay Kiln](#clay-kiln), [Moonlit Altar](#moonlit-altar)
+- Works with: [Recurring Dream](#recurring-dream), [Clay Kiln](#clay-kiln), [Moonlit Altar](#moonlit-altar), [Rush Order](#rush-order)
 - Balance: Reads "draw nothing" after a board wipe.
 
 ### Skitterqueen
@@ -783,7 +785,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: draw, bridge. Bridges to Neutral
 - Why play it: Looks exactly like danger. Triggers everything that cares about Traps springing, every time.
-- Works with: [Keeper of the Last Page](#keeper-of-the-last-page), [Snare Apprentice](#snare-apprentice), [Trapsmith's Ledger](#trapsmiths-ledger), [Patient Sentinel](#patient-sentinel)
+- Works with: [Snare Apprentice](#snare-apprentice), [Trapsmith's Ledger](#trapsmiths-ledger), [Patient Sentinel](#patient-sentinel), [Judge of Small Errors](#judge-of-small-errors)
 - Balance: Slow, and Nullblade Courier can intercept it.
 
 ### Snarewire
@@ -846,8 +848,8 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: draw. Bridges to Neutral, Spell
 - Why play it: Free value for decks that attack rarely. Attack first in decks that do, then cast it.
-- Works with: [Keeper of the Last Page](#keeper-of-the-last-page), [Borrowed Spark](#borrowed-spark), [Arc Bolt](#arc-bolt), [Quick Study](#quick-study)
-- Balance: Creatures you play afterwards can still attack, but only if they have Swift.
+- Works with: [Borrowed Spark](#borrowed-spark), [Arc Bolt](#arc-bolt), [Quick Study](#quick-study), [Adept of the Second Verse](#adept-of-the-second-verse)
+- Balance: Not even Swift creatures get around it.
 
 ### Ambush Den
 
@@ -1032,7 +1034,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 ### Stormfront Drake
 
-**4 energy, 3/4 Dragon Elemental.** When the Field changes, Evolve 2 this.
+**4 energy, 3/4 Dragon Elemental.** When the Field changes, Evolve 2 this (once per turn).
 
 - Role: transform, bridge, build-around. Bridges to Dragon
 - Why play it: Any Field card is a free jump to a 6-cost Dragon or Elemental.
@@ -1092,7 +1094,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: draw, high risk. Bridges to Spell, Neutral, Chaos
 - Why play it: Cheapest raw card draw in the game, and any deck can pay it.
-- Works with: [Sanguine Duelist](#sanguine-duelist), [Keeper of the Last Page](#keeper-of-the-last-page), [Scarred Zealot](#scarred-zealot), [The Red Ledger](#the-red-ledger)
+- Works with: [Sanguine Duelist](#sanguine-duelist), [Scarred Zealot](#scarred-zealot), [The Red Ledger](#the-red-ledger), [Debt Collector](#debt-collector)
 - Balance: Three copies cost more than a third of your health.
 
 ### Eager Imp
@@ -1200,7 +1202,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: sacrifice outlet, finisher. Bridges to Ritual, Illusion, Undead
 - Why play it: Eat the biggest thing you have, or the thing you just borrowed from your opponent.
-- Works with: [Willing Victim](#willing-victim), [Nesting Ghoul](#nesting-ghoul), [River of Return](#river-of-return), [High Priestess Ninurai](#high-priestess-ninurai)
+- Works with: [Willing Victim](#willing-victim), [Nesting Ghoul](#nesting-ghoul), [River of Return](#river-of-return), [Twofold Acolyte](#twofold-acolyte)
 - Balance: Two creatures become one target.
 
 ### Sanguine Duelist
@@ -1279,7 +1281,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 ### Recurring Dream
 
-**2 energy, Spell.** Shuffle 3 copies of a friendly creature into your deck. Draw a card.
+**2 energy, Spell.** Shuffle 3 copies of a friendly creature (not a token) into your deck. Draw a card.
 
 - Role: copy, recycling, build-around. Bridges to Neutral, Dragon, Spell
 - Why play it: More of your best creature, and three shuffle triggers for The Overdue Library. Copies are also evolution targets.
@@ -1420,7 +1422,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: starter, search. Bridges to Machine, Neutral
 - Why play it: Most build-around Artifacts cost 3 or less. This makes three copies feel like six.
-- Works with: [River of Return](#river-of-return), [Great Migration](#great-migration), [Afterimage](#afterimage), [Recurring Dream](#recurring-dream)
+- Works with: [River of Return](#river-of-return), [Afterimage](#afterimage), [Recurring Dream](#recurring-dream), [Hall of Mirrors](#hall-of-mirrors)
 - Balance: No target means a vanilla 2/2.
 
 ### Automaton Librarian
@@ -1470,10 +1472,10 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 ### Resonance Chamber
 
-**4 energy, Legendary Artifact.** The abilities of your other Artifacts trigger an additional time.
+**4 energy, Legendary Artifact.** Uses and triggered abilities of your other Artifacts happen twice. Arrivals do not.
 
 - Role: build-around, copy
-- Why play it: Doubles Uses and triggers alike: two golems, two coins, two draws, two sacrifices.
+- Why play it: Two golems, two draws, two sacrifices for the price of one.
 - Works with: [Dragon's Hoard](#dragons-hoard), [Wheel of Oddities](#wheel-of-oddities), [Topsy-Turvy Hat](#topsy-turvy-hat), [Grand Orrery](#grand-orrery)
 - Balance: Does nothing alone and takes a support slot. Sacrifice-this abilities are not doubled.
 
@@ -1548,7 +1550,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: starter, buff
 - Why play it: Between 1/2 and 4/5. Bounce it if you don't like the result.
-- Works with: [Loaded Dice](#loaded-dice), [Lady Sixfold](#lady-sixfold), [River of Return](#river-of-return), [Great Migration](#great-migration)
+- Works with: [Loaded Dice](#loaded-dice), [Lady Sixfold](#lady-sixfold), [River of Return](#river-of-return), [Afterimage](#afterimage)
 - Balance: You decide what to attack only after you know what you got.
 
 ### Loaded Dice
@@ -1566,7 +1568,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: draw, graveyard filler, high risk. Bridges to Undead, Spell
 - Why play it: A new hand and a stocked graveyard in one card. Echo cards don't mind being discarded.
-- Works with: [Ruinous Thesis](#ruinous-thesis), [Vacant Crown](#vacant-crown), [Keeper of the Last Page](#keeper-of-the-last-page), [Restless Bones](#restless-bones)
+- Works with: [Ruinous Thesis](#ruinous-thesis), [Vacant Crown](#vacant-crown), [Restless Bones](#restless-bones), [Seal of Brass](#seal-of-brass)
 - Balance: You may throw away exactly what you needed.
 
 ### Rewrite Fate
@@ -1788,11 +1790,11 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 ### High Priestess Ninurai
 
-**5 energy, Legendary 3/5 Cultist.** The first other creature you sacrifice each turn returns to play at the end of the turn.
+**5 energy, Legendary 3/5 Cultist.** At the end of each turn, the first other creature of your own that you sacrificed that turn returns to play.
 
 - Role: build-around, revival, recycling. Bridges to Undead, Machine, Illusion
-- Why play it: Sacrifice the same creature every turn. Last Breath now, Arrival later. Works with borrowed creatures only for their owner.
-- Works with: [Gestalt Prime](#gestalt-prime), [Gorging Fiend](#gorging-fiend), [Strip for Parts](#strip-for-parts), [Cull the Weak](#cull-the-weak)
+- Why play it: Sacrifice the same creature every turn. Last Breath now, Arrival later. Borrowed creatures stay in their owner's graveyard.
+- Works with: [Hoardfire Drake](#hoardfire-drake), [Barrow Architect](#barrow-architect), [Scrap Magnet](#scrap-magnet), [Mirror Shade](#mirror-shade)
 - Balance: Tokens don't return, and she must survive each turn.
 
 ### The Unsealed God
@@ -1839,7 +1841,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: starter, draw. Bridges to Ritual, Chaos, Illusion
 - Why play it: Puts a creature you wanted to summon from the deck back where it belongs. Also a shuffle trigger.
-- Works with: [The Overdue Library](#the-overdue-library), [Vacant Crown](#vacant-crown), [River of Return](#river-of-return), [Great Migration](#great-migration)
+- Works with: [The Overdue Library](#the-overdue-library), [Vacant Crown](#vacant-crown), [River of Return](#river-of-return), [Afterimage](#afterimage)
 - Balance: Doesn't gain a card by itself.
 
 ### Old Gatekeeper
@@ -1875,7 +1877,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: healing, defense. Bridges to Weather, Blood
 - Why play it: Undoes a Blood Price and triggers Rainsinger.
-- Works with: [River of Return](#river-of-return), [Great Migration](#great-migration), [Afterimage](#afterimage), [Recurring Dream](#recurring-dream)
+- Works with: [River of Return](#river-of-return), [Afterimage](#afterimage), [Recurring Dream](#recurring-dream), [Hall of Mirrors](#hall-of-mirrors)
 - Balance: Wasted at full health.
 
 ### Vanguard Drummer
@@ -1893,7 +1895,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: tech, disruption. Bridges to Illusion
 - Why play it: Breaks engines, alternative win conditions and nerves.
-- Works with: [River of Return](#river-of-return), [Great Migration](#great-migration), [Afterimage](#afterimage), [Recurring Dream](#recurring-dream)
+- Works with: [River of Return](#river-of-return), [Afterimage](#afterimage), [Recurring Dream](#recurring-dream), [Hall of Mirrors](#hall-of-mirrors)
 - Balance: Only a plain 3/3 if there is nothing to break.
 
 ### The Lone Reed
@@ -1938,17 +1940,17 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: search, draw. Bridges to Spell, Ritual, Artifact
 - Why play it: Smooths out any combo deck without caring what the combo is.
-- Works with: [River of Return](#river-of-return), [Great Migration](#great-migration), [Afterimage](#afterimage), [Recurring Dream](#recurring-dream)
+- Works with: [River of Return](#river-of-return), [Afterimage](#afterimage), [Recurring Dream](#recurring-dream), [Hall of Mirrors](#hall-of-mirrors)
 - Balance: Honest stats, honest price.
 
 ### Keeper of the Last Page
 
-**4 energy, Legendary 2/6 Mage.** If you would draw a card while your deck is empty, you win the game instead.
+**4 energy, Legendary 2/6 Mage.** If this was in play when the turn began and you would draw from an empty deck, you win instead.
 
 - Role: alternative win, build-around. Bridges to Undead, Spell, Blood, Chaos
 - Why play it: Mill, draw and tutor through all thirty cards. Your deck is the clock.
-- Works with: [Sealed Letter](#sealed-letter), [Grave Tender](#grave-tender), [Quick Study](#quick-study), [Cull the Weak](#cull-the-weak)
-- Balance: If the Keeper dies while your deck is empty, the clock is yours.
+- Works with: [Inversion](#inversion), [Snarewire](#snarewire), [Border Patrol](#border-patrol), [Sealed Letter](#sealed-letter)
+- Balance: Your opponent always gets a turn to remove it. If the Keeper dies while your deck is empty, the clock is yours.
 
 ### Maestro of Small Steps
 
@@ -1965,7 +1967,7 @@ Every entry lists cost, type, stats, effect, role, why you would play it, cards 
 
 - Role: draw, build-around. Bridges to Illusion, Ritual, Chaos
 - Why play it: Rewards a crew with nothing in common. One two-type creature already counts for two.
-- Works with: [Lich of the Ledger](#lich-of-the-ledger), [River of Return](#river-of-return), [Keeper of the Last Page](#keeper-of-the-last-page), [Tin Pup](#tin-pup)
+- Works with: [Lich of the Ledger](#lich-of-the-ledger), [River of Return](#river-of-return), [Tin Pup](#tin-pup), [Unwritten Dragon](#unwritten-dragon)
 - Balance: Weak in a deck with one family.
 
 ### Skybreak

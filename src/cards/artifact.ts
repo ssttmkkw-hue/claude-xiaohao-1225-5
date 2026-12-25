@@ -24,10 +24,10 @@ export const artifacts = pack('artifact', [
     use: 'A wall each turn for one energy, and also a Bolt-On host, a sacrifice, or a Banner carrier.',
     risk: 'Slow to pay off against rush decks.',
   }),
-  artifact('Resonance Chamber', 4, 'The abilities of your other Artifacts trigger an additional time.', {
+  artifact('Resonance Chamber', 4, 'Uses and triggered abilities of your other Artifacts happen twice. Arrivals do not.', {
     statics: [{ k: 'flag', f: 'doubleRelics' }],
     legendary: true, aiValue: 3, roles: ['build-around', 'copy'],
-    use: 'Doubles Uses and triggers alike: two golems, two coins, two draws, two sacrifices.',
+    use: 'Two golems, two draws, two sacrifices for the price of one.',
     risk: 'Does nothing alone and takes a support slot. Sacrifice-this abilities are not doubled.',
   }),
   spell('Wake the Workshop', 4, 'For each Artifact you control, summon a Machine with Attack and Health equal to its cost.', [
@@ -42,7 +42,7 @@ export const artifacts = pack('artifact', [
       }
     }),
   ], {
-    aiWhen: (g, p) => g.artifacts(p).length >= 2,
+    needsRoom: true, aiWhen: (g, p) => g.artifacts(p).length >= 2,
     roles: ['finisher', 'tokens', 'build-around'], also: ['machine'],
     use: 'Your support row stands up and walks. The Artifacts stay in play.',
     risk: 'Needs three or more Artifacts to be worth a turn.',
@@ -69,6 +69,7 @@ export const artifacts = pack('artifact', [
       g.i(c.src).ctrl = foe;
       if (g.logs) g.note('effect', `${g.names[foe]} is stuck with the Cursed Idol.`, c.src);
     })],
+    can: (g, p) => g.players[(1 - p) as 0 | 1].support.length < 5,
     triggers: [{ on: 'turnStart', do: [lose(1)] }],
     aiValue: -2, roles: ['burn', 'disruption'], also: ['blood', 'chaos'],
     use: 'Slow damage that also clogs a support slot. Three of them strangle a Trap deck.',

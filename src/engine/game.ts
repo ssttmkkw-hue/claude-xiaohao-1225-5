@@ -34,7 +34,7 @@ type Delayed = { when: 'myTurnStart' | 'turnEnd'; p: PlayerId; ops: Op[]; c: Ctx
 const blankPlayer = (hp: number): Player => ({
   hp, maxHp: hp, energy: 0, maxEnergy: 0, stored: 0, deck: [], hand: [], gy: [], banished: [],
   slots: [0, 0, 0, 0, 0, 0], support: [], fatigue: 0, moved: 0, usedGyCreature: false, usedHealth: false,
-  nextCreatureDiscount: 0, mulliganed: false, cards: 0, spells: 0, spellIds: [], lost: 0, sacs: 0, evolved: 0, dealt: 0,
+  nextCreatureDiscount: 0, mulliganed: false, cards: 0, spells: 0, spellIds: [], bodies: 0, truce: false, hurtOn: -9, lost: 0, sacs: 0, evolved: 0, dealt: 0,
 });
 
 export const other = (p: PlayerId): PlayerId => (1 - p) as PlayerId;
@@ -244,7 +244,7 @@ export class Game {
     for (const c of this.permanents()) {
       if (c.iid === notFrom) continue;
       for (const s of this.staticsOf(c)) {
-        if (s.k === 'flag' && s.f === f && (s.who === 'any' || (s.who === 'opp' ? c.ctrl !== p : c.ctrl === p))) return true;
+        if (s.k === 'flag' && s.f === f && !(s.settled && c.born >= this.turn) && (s.who === 'any' || (s.who === 'opp' ? c.ctrl !== p : c.ctrl === p))) return true;
       }
     }
     return false;
@@ -378,6 +378,7 @@ export class Game {
     if (d.type === 'creature' && !this.hasRoom(p) && !this.boltTargets(r).length) return 'Your board is full.';
     if ((d.type === 'artifact' || d.type === 'trap') && pl.support.length >= RULES.support) return 'All 5 support slots are full.';
     if (d.type === 'field' && this.field && this.insts[this.field].def.id === d.id) return 'That field is already active.';
+    if (d.needsRoom && !this.hasRoom(p)) return 'Your board is full.';
     if (d.can && !d.can(this, p)) return 'Its condition is not met.';
     const f = d.type === 'spell' ? d.play?.[0] : undefined;
     if (f?.op === 'choose' && !f.optional) {
@@ -399,7 +400,7 @@ export class Game {
   /** Any reason besides having no target that this creature can't attack now. */
   canAttack(r: Ref): boolean {
     const x = this.insts[r];
-    if (x.zone !== 'board' || x.ctrl !== this.active || x.frozen) return false;
+    if (x.zone !== 'board' || x.ctrl !== this.active || x.frozen || this.players[x.ctrl].truce) return false;
     if (x.since >= this.turn && !this.has(r, KW.swift)) return false;
     if (x.attacks >= (this.has(r, KW.twinstrike) ? 2 : 1)) return false;
     const a = this.atk(r);
@@ -603,10 +604,13 @@ export class Game {
     switch (d.type) {
       case 'creature':
         if (bolt) {
-          this.toZone(r, 'gy');
+          this.toZone(r, fromGy ? 'banished' : 'gy');
           this.attach(bolt, d);
           this.emit('bolt', p, bolt, 1);
-        } else this.enter(r, p, slot!, fromGy ? 'gy' : 'hand');
+        } else {
+          pl.bodies++;
+          this.enter(r, p, slot!, fromGy ? 'gy' : 'hand');
+        }
         break;
       case 'artifact':
         this.toZone(r, 'support');
@@ -635,7 +639,7 @@ export class Game {
 
   endTurn() {
     if (this.steps.length) return;
-    this.steps.push({ op: '_emit', ev: 'turnEnd' }, { op: '_cleanup' }, { op: '_nextTurn' }, { op: '_emit', ev: 'turnStart' }, { op: '_turnDraw' });
+    this.steps.push({ op: '_emit', ev: 'turnEnd' }, { op: '_cleanup' }, { op: '_emit', ev: 'dusk' }, { op: '_nextTurn' }, { op: '_emit', ev: 'turnStart' }, { op: '_turnDraw' });
   }
 
   private pick(v: number) {
@@ -671,6 +675,9 @@ export class Game {
     let guard = 0;
     while (this.winner === null && !this.pending) {
       if (!this.queue.length) {
+        // Playing something without an effect still changes auras.
+        this.settle();
+        if (this.queue.length || this.winner !== null) continue;
         const s = this.steps.shift();
         if (!s) return;
         this.exec(s, ctxFor(0, this.active));
@@ -837,7 +844,7 @@ export class Game {
     const x: Inst = {
       iid: this.insts.length, def: d, owner, ctrl: owner, zone, slot: 0, atkMod: 0, hpMod: 0, tAtk: 0, tHp: 0,
       setAtk: -1, setHp: -1, dmg: 0, kw: d.kw, tKw: 0, silenced: false, frozen: 0, attacks: 0, since: 0,
-      counters: 0, costMod: 0, tCost: 0, costSet: -1, grants: NO_GRANTS, isToken, exile: false, returnTo: -1,
+      born: 0, counters: 0, costMod: 0, tCost: 0, costSet: -1, grants: NO_GRANTS, isToken, exile: false, returnTo: -1,
       usedActive: false, trig: 0, trigBy: 0, aAtk: 0, aHp: 0, aKw: 0, memo: 0, jail: 0, diedOn: 0, lastAtk: 0, lastHp: 0,
     };
     this.insts.push(x);
@@ -901,7 +908,7 @@ export class Game {
       zone = x.isToken ? 'void' : 'gy';
     }
     x.zone = zone;
-    x.since = this.turn;
+    x.since = x.born = this.turn;
     switch (zone) {
       case 'deck': pl.deck.push(r); break;
       case 'hand': pl.hand.push(r); break;
@@ -938,7 +945,7 @@ export class Game {
     x.ctrl = p;
     x.zone = 'board';
     x.slot = slot;
-    x.since = this.turn;
+    x.since = x.born = this.turn;
     x.attacks = 0;
     x.usedActive = false;
     x.costMod = x.tCost = 0;
@@ -948,6 +955,8 @@ export class Game {
       this.queue.push({ ops: x.def.play, pc: 0, c: ctxFor(r, p) });
       if (this.flag(p, 'doubleArrival', r)) this.queue.push({ ops: x.def.play, pc: 0, c: ctxFor(r, p) });
     }
+    // Traps and triggers that look at Attack have to see auras.
+    this.refresh();
     this.emit('summon', p, r, 1, from);
     return true;
   }
@@ -1013,20 +1022,25 @@ export class Game {
         }
       }
     }
+    // Everyone leaves first, so nobody who dies here reacts to the others, whatever slot they stood in.
+    const owners = done.map((r) => this.insts[r].ctrl);
     for (const r of done) {
       const x = this.insts[r];
-      const p = x.ctrl;
       if (this.logs) this.note('death', sacrificed ? `${x.def.name} is sacrificed.` : `${x.def.name} dies.`, r);
       x.diedOn = this.turn;
       this.toZone(r, 'gy');
       this.deathsThisTurn++;
+    }
+    done.forEach((r, k) => {
+      const x = this.insts[r];
+      const p = owners[k];
       if (sacrificed) {
         const n = x.def.id === 'twofold-acolyte' ? 2 : 1;
         this.players[p].sacs += n;
         this.emit('sacrifice', p, r, n);
       }
       this.emit('death', p, r, 1);
-    }
+    });
     this.queue.push(...breaths);
     return done;
   }
@@ -1039,6 +1053,7 @@ export class Game {
       const pl = this.players[p];
       pl.hp -= n;
       pl.lost += n;
+      pl.hurtOn = this.turn;
       if (s && s.ctrl !== p) this.players[s.ctrl].dealt += n;
       if (this.logs) this.note('damage', `${this.names[p]} takes ${n} damage.`, src, to, n);
       this.emit('heroDamaged', p, src, n);
@@ -1066,6 +1081,7 @@ export class Game {
     const pl = this.players[p];
     pl.hp -= n;
     pl.lost += n;
+    pl.hurtOn = this.turn;
     if (this.logs) this.note('damage', `${this.names[p]} loses ${n} health.`, 0, heroRef(p), n);
     this.emit('loseHp', p, 0, n);
   }
@@ -1173,7 +1189,7 @@ export class Game {
     const { slot, since, attacks, returnTo, exile } = x;
     x.def = d;
     this.reset(x);
-    Object.assign(x, { slot, since, attacks, returnTo, exile });
+    Object.assign(x, { slot, since, attacks, returnTo, exile, born: this.turn });
     this.emit('transform', x.ctrl, r, 1);
   }
 

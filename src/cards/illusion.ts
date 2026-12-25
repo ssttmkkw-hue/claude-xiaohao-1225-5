@@ -1,5 +1,5 @@
 import {
-  anyone, become, choose, copy, creature, draw, field, foes, grant, kw, mine, pack, q, run, spell, steal, swapStats, toHand, as, pump, trap,
+  anyone, become, choose, copy, creature, draw, exposed, field, foes, grant, kw, mine, pack, q, run, spell, steal, swapStats, toHand, as, pump, trap,
 } from './dsl';
 
 /** Phantoms borrow. Nothing they do is original, and that is why they fit in every deck. */
@@ -13,7 +13,7 @@ export const illusion = pack('illusion', [
   spell('Afterimage', 2, 'Summon a Fleeting copy of a friendly creature with Swift. (Fleeting: dies at end of turn.)', [
     choose(mine(), 'best', 'Copy which creature?'), copy('t', 'board', 1, { asIs: true, kw: kw('swift', 'fleeting') }),
   ], {
-    roles: ['copy', 'extender', 'burn'], also: ['ritual', 'undead', 'spell', 'dragon'],
+    needsRoom: true, roles: ['copy', 'extender', 'burn'], also: ['ritual', 'undead', 'spell', 'dragon'],
     use: 'An extra attack, an extra Arrival, a free sacrifice and a Last Breath, all from one card.',
     risk: 'Needs something worth copying and a free slot.',
   }),
@@ -49,7 +49,7 @@ export const illusion = pack('illusion', [
     use: 'The most satisfying answer to a legendary.',
     risk: 'Slow, and Veil stops it.',
   }),
-  spell('Recurring Dream', 2, 'Shuffle 3 copies of a friendly creature into your deck. Draw a card.', [
+  spell('Recurring Dream', 2, 'Shuffle 3 copies of a friendly creature (not a token) into your deck. Draw a card.', [
     choose(mine({ token: false }), 'best', 'Dream of which creature?'), copy('t', 'deck', 3), draw(1),
   ], {
     roles: ['copy', 'recycling', 'build-around'], also: ['neutral', 'dragon', 'spell'],
@@ -64,8 +64,8 @@ export const illusion = pack('illusion', [
   }),
   field('Hall of Mirrors', 2, 'The first creature each player plays each turn also gives them a 1/1 Fleeting copy.', {
     triggers: [
-      { on: 'play', who: 'me', is: { type: 'creature' }, max: 1, cond: (g, c) => g.i(c.ev!.i).zone === 'board', do: [as([copy('it', 'board', 1, { stats: [1, 1], kw: kw('fleeting') })])] },
-      { on: 'play', who: 'opp', is: { type: 'creature' }, max: 1, cond: (g, c) => g.i(c.ev!.i).zone === 'board', do: [as([copy('it', 'board', 1, { stats: [1, 1], kw: kw('fleeting') })])] },
+      { on: 'play', who: 'me', is: { type: 'creature' }, max: 1, cond: (g, c) => g.i(c.ev!.i).zone === 'board' && g.players[c.ev!.p].bodies === 1, do: [as([copy('it', 'board', 1, { stats: [1, 1], kw: kw('fleeting') })])] },
+      { on: 'play', who: 'opp', is: { type: 'creature' }, max: 1, cond: (g, c) => g.i(c.ev!.i).zone === 'board' && g.players[c.ev!.p].bodies === 1, do: [as([copy('it', 'board', 1, { stats: [1, 1], kw: kw('fleeting') })])] },
     ],
     aiValue: 3, roles: ['build-around', 'copy', 'tokens'], also: ['ritual', 'undead', 'neutral'],
     use: 'Doubles one Arrival per turn and hands you a free sacrifice each time.',
@@ -73,7 +73,11 @@ export const illusion = pack('illusion', [
   }),
   creature('Paper Decoy', 1, 0, 3, 'Phantom', 'Guard. Last Breath: Return this to your hand. It costs 1 more for the rest of the game.', {
     kw: kw('guard'), selfCost: (g, _, i) => g.i(i).memo,
-    lastBreath: [run((g, c) => { g.i(c.src).memo++; }), toHand('self')],
+    lastBreath: [run((g, c) => { g.i(c.src).memo++; }), toHand('self'), run((g, c) => {
+      // A Mimic that learned this has no price of its own to raise.
+      const x = g.i(c.src);
+      if (x.zone === 'hand' && !x.def.selfCost) x.costMod += x.memo;
+    })],
     roles: ['defense', 'recycling'], also: ['ritual', 'trap'],
     use: 'An endless wall early, and a sacrifice that always comes back.',
     risk: 'Every return is pricier. Copies made on the board don\'t come back.',
@@ -82,19 +86,19 @@ export const illusion = pack('illusion', [
     choose(mine(), 'fodder', 'Change which creature?', { as: 'who' }), choose(anyone({ fresh: true }), 'best', 'Into a copy of…', { as: 'like' }),
     become({ named: 'who' }, { named: 'like' }),
   ], {
-    can: (g, p) => g.creatures(p).length > 0 && g.creatures(0).length + g.creatures(1).length > 1,
+    can: (g, p) => g.creatures(p).length > 0 && g.creatures(p).length + exposed(g, p) > 1,
     roles: ['transform', 'copy'], also: ['beast', 'machine', 'dragon'],
     use: 'A Mouse that was ready to attack is now a Worldscar Dragon that is ready to attack.',
     risk: 'Two creatures must be in play.',
   }),
   creature('Copycat Familiar', 3, 2, 4, ['Phantom', 'Beast'], 'When your opponent casts a spell, add a copy to your hand (once per turn).', {
-    triggers: [{ on: 'spell', who: 'opp', max: 1, is: { token: false }, do: [copy('it', 'hand')] }],
+    triggers: [{ on: 'spell', who: 'opp', max: 1, do: [copy('it', 'hand')] }],
     aiValue: 1, roles: ['copy', 'draw', 'tech'], also: ['spell'],
     use: 'Makes opponents pay for every spell twice, and fuels your own Surge.',
     risk: 'Blank against creature decks.',
   }),
   spell('Thousandfold', 7, 'Fill your board with copies of a friendly creature.', [choose(mine(), 'best', 'Copy which creature?'), copy('t', 'board', 5)], {
-    legendary: true, aiWhen: (g, p) => g.creatures(p).length <= 3 && g.creatures(p).some((r) => g.i(r).def.cost >= 3),
+    needsRoom: true, legendary: true, aiWhen: (g, p) => g.creatures(p).length <= 3 && g.creatures(p).some((r) => g.i(r).def.cost >= 3),
     roles: ['finisher', 'copy', 'build-around'], also: ['dragon', 'beast', 'neutral'],
     use: 'Up to five extra Arrivals at once. The question is not whether to win, but with what.',
     risk: 'Seven energy and vulnerable to every board wipe.',

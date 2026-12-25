@@ -54,7 +54,7 @@ export const beast = pack('beast', [
   spell('Litter', 3, 'Summon two 1/1 copies of a friendly creature that costs 3 or less.', [
     choose(mine({ maxCost: 3 }), 'help', 'Copy which creature?'), copy('t', 'board', 2, { stats: [1, 1] }),
   ], {
-    roles: ['tokens', 'copy', 'extender'], also: ['illusion', 'undead', 'machine'],
+    needsRoom: true, roles: ['tokens', 'copy', 'extender'], also: ['illusion', 'undead', 'machine'],
     use: 'Copies keep all abilities and their Arrivals trigger. Try it on engines rather than fighters.',
     risk: 'Fragile copies and a small target must survive first.',
   }),
@@ -64,17 +64,17 @@ export const beast = pack('beast', [
     use: 'Covers every token in the game: Mice, Coglings, Revenants, Fleeting copies.',
     risk: 'Zero effect until you have a token maker going.',
   }),
-  spell('Great Migration', 2, 'Return up to 3 friendly creatures to your hand. They cost 2 less this turn.', [
-    choose(mine({ token: false }), 'best', 'Return up to 3 creatures', { n: 3, opt: true }), bounce('t', -2, true),
+  spell('Great Migration', 2, 'Return up to 3 of your own creatures (not tokens) to your hand. They cost 2 less this turn.', [
+    choose(mine({ token: false, fn: (g, i) => g.i(i).owner === g.i(i).ctrl }), 'best', 'Return up to 3 creatures', { n: 3, opt: true }), bounce('t', -2, true),
   ], {
-    can: (g, p) => g.creatures(p).some((r) => !g.i(r).isToken),
+    can: (g, p) => g.creatures(p).some((r) => !g.i(r).isToken && g.i(r).owner === p),
     aiWhen: (g, p) => g.creatures(p).filter((r) => !g.i(r).isToken && g.i(r).def.play).length >= 2,
     roles: ['extender', 'recycling', 'build-around'], also: ['illusion', 'spell', 'machine'],
     use: 'Replay a hand full of Arrivals for almost nothing. Cheap creatures become free.',
     risk: 'Costs a card and leaves you exposed if you can\'t replay everything.',
   }),
   creature('Carrion Flock', 4, 4, 3, ['Beast', 'Undead'], 'Reach. While in your graveyard: at the end of any turn in which 3 or more creatures died, summon this.', {
-    kw: kw('reach'), triggers: [{ on: 'turnEnd', who: 'any', zone: 'gy', cond: (g) => g.deathsThisTurn >= 3, do: [put('self')] }],
+    kw: kw('reach'), triggers: [{ on: 'dusk', who: 'any', zone: 'gy', cond: (g) => g.deathsThisTurn >= 3, do: [put('self')] }],
     roles: ['revival', 'bridge', 'build-around'], also: ['undead', 'ritual', 'illusion'],
     use: 'Tokens and enemy creatures count. Board wipes and rituals feed the birds for free.',
     risk: 'Needs a massacre. Banish it and it is gone.',

@@ -111,11 +111,11 @@ export const weather = pack('weather', [
     iff(weatherIs('thunderhead'), [{ op: 'buff', to: 'last', atk: 0, hp: 0, kw: kw('reach'), temp: false }]),
     iff(weatherIs('gentle-rain'), [{ op: 'buff', to: 'last', atk: 0, hp: 0, kw: kw('drain'), temp: false }]),
   ], {
-    roles: ['tokens', 'extender'], also: ['beast', 'spell'],
+    needsRoom: true, roles: ['tokens', 'extender'], also: ['beast', 'spell'],
     use: 'Weather-proof tokens with a keyword you choose by choosing the sky.',
     risk: 'Fair value and no more in clear weather.',
   }),
-  creature('Stormfront Drake', 4, 3, 4, ['Dragon', 'Elemental'], 'When the Field changes, Evolve 2 this.', {
+  creature('Stormfront Drake', 4, 3, 4, ['Dragon', 'Elemental'], 'When the Field changes, Evolve 2 this (once per turn).', {
     triggers: [{ on: 'fieldChange', who: 'any', max: 1, do: [evolve('self', 2)] }],
     aiValue: 1.5, roles: ['transform', 'bridge', 'build-around'], also: ['dragon'],
     use: 'Any Field card is a free jump to a 6-cost Dragon or Elemental.',

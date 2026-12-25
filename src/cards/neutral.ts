@@ -94,14 +94,14 @@ export const neutral = pack('neutral', [
     use: 'Answers anything without Veil, no matter its size.',
     risk: 'You fall a card behind each time.',
   }),
-  creature('Keeper of the Last Page', 4, 2, 6, 'Mage', 'If you would draw a card while your deck is empty, you win the game instead.', {
-    statics: [{ k: 'flag', f: 'emptyDeckWins' }],
+  creature('Keeper of the Last Page', 4, 2, 6, 'Mage', 'If this was in play when the turn began and you would draw from an empty deck, you win instead.', {
+    statics: [{ k: 'flag', f: 'emptyDeckWins', settled: true }],
     legendary: true, aiValue: 1,
     aiWhen: (g, p) => g.players[p].deck.length <= 6,
     aiProgress: (g, p) => (g.creatures(p).some((r) => g.i(r).def.id === 'keeper-of-the-last-page') ? 0.9 : 0.25) * (1 - g.players[p].deck.length / 30) ** 2,
     roles: ['alt win', 'build-around'], also: ['undead', 'spell', 'blood', 'chaos'],
     use: 'Mill, draw and tutor through all thirty cards. Your deck is the clock.',
-    risk: 'If the Keeper dies while your deck is empty, the clock is yours.',
+    risk: 'Your opponent always gets a turn to remove it. If the Keeper dies while your deck is empty, the clock is yours.',
   }),
   creature('Travelling Apothecary', 2, 2, 2, 'Fey', 'Arrival: Heal 4 health to you or a friendly creature.', {
     play: [choose(q('chars', 'me'), 'help', 'Heal whom?'), heal(4, 't')],

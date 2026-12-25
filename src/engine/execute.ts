@@ -130,7 +130,7 @@ export function execute(g: Game, op: Op, c: Ctx): void {
       const made: Ref[] = [];
       for (const r of g.sel(op.from, c)) {
         const x = g.i(r);
-        if (x.def.type !== 'creature' || x.zone === 'board' || x.zone === 'void') continue;
+        if (x.def.type !== 'creature' || x.zone === 'board' || x.zone === 'void' || x.zone === 'banished') continue;
         const from = x.zone;
         const slot = g.autoSlot(p, x.def);
         if (slot < 0) break;
@@ -145,7 +145,8 @@ export function execute(g: Game, op: Op, c: Ctx): void {
       return;
     }
     case 'toHand':
-      c.last = g.sel(op.from, c).filter((r) => !isHero(r) && g.i(r).zone !== 'void' && g.i(r).zone !== 'hand');
+      // What was banished stays banished, even if it left play as part of the same event.
+      c.last = g.sel(op.from, c).filter((r) => !isHero(r) && !['void', 'hand', 'banished'].includes(g.i(r).zone));
       for (const r of c.last) {
         if (g.logs) g.note('draw', `${g.names[g.i(r).owner]} adds ${g.name(r)} to hand.`, r, undefined, undefined, g.i(r).zone === 'deck' ? foe : undefined);
         g.toZone(r, 'hand');
@@ -153,7 +154,7 @@ export function execute(g: Game, op: Op, c: Ctx): void {
       }
       return;
     case 'toDeck': {
-      const list = g.sel(op.from, c).filter((r) => !isHero(r) && g.i(r).zone !== 'void' && g.i(r).zone !== 'deck');
+      const list = g.sel(op.from, c).filter((r) => !isHero(r) && !['void', 'deck', 'banished'].includes(g.i(r).zone));
       const k = list.length;
       for (const r of list) {
         if (g.logs) g.note('effect', `${g.i(r).zone === 'hand' ? 'A card' : g.name(r)} is shuffled into ${g.names[g.i(r).owner]}'s deck.`);
@@ -260,12 +261,13 @@ export function execute(g: Game, op: Op, c: Ctx): void {
       for (const r of g.sel(op.to, c)) {
         if (!onBoard(r) || r === like) continue;
         const x = g.i(r);
+        const fleeting = (x.kw | x.tKw) & KW.fleeting;
         g.transform(r, y.def);
         x.atkMod = y.atkMod;
         x.hpMod = y.hpMod;
         x.setAtk = y.setAtk;
         x.setHp = y.setHp;
-        x.kw = y.kw & ~KW.fleeting;
+        x.kw = (y.kw & ~KW.fleeting) | fleeting;
         x.grants = y.grants;
       }
       return;
@@ -341,6 +343,11 @@ export function execute(g: Game, op: Op, c: Ctx): void {
         });
       }
       if (op.sample) list = g.sample(list, op.sample);
+      // Searching must not give away the order of the deck.
+      if (zone === 'deck' || zone === 'library') list.sort((a, b) => {
+        const [x, y] = [g.i(a), g.i(b)];
+        return Number(x.zone === 'deck') - Number(y.zone === 'deck') || x.def.cost - y.def.cost || (x.def.name < y.def.name ? -1 : x.def.name > y.def.name ? 1 : a - b);
+      });
       c.t = [];
       const n = Math.min(g.num(op.n, c), list.length);
       if (n <= 0) {
@@ -362,7 +369,7 @@ export function execute(g: Game, op: Op, c: Ctx): void {
       g.wantAs = op.as ?? '';
       g.pending = {
         p, prompt: op.prompt, kind: 'cards', options: list, labels: [], optional: op.optional,
-        intent: op.intent, src: c.src, cancelable: g.effects === 0,
+        intent: op.intent, src: c.src, cancelable: g.effects === 0 && !op.sample,
       };
       return;
     }
@@ -429,15 +436,17 @@ export function execute(g: Game, op: Op, c: Ctx): void {
     }
     case 'later': g.delayed.push({ when: op.when, p, ops: op.ops, c: cloneCtx(c) }); return;
     case 'grant': {
-      const defs = typeof op.from === 'object' && 'id' in op.from
-        ? [card(op.from.id)]
-        : g.sel(op.from as Exclude<typeof op.from, { id: string }>, c).flatMap((r) => (isHero(r) || g.i(r).silenced ? [] : [g.i(r).def, ...g.i(r).grants]));
+      const fixed = typeof op.from === 'object' && 'id' in op.from ? card(op.from.id) : null;
+      const from = fixed ? [] : g.sel(op.from as Exclude<typeof op.from, { id: string }>, c).filter((r) => !isHero(r) && !g.i(r).silenced);
+      const defs = fixed ? [fixed] : from.flatMap((r) => [g.i(r).def, ...g.i(r).grants]);
+      // Creatures in play teach the keywords they have now, including those they picked up.
+      const words = fixed ? fixed.kw : from.reduce((k, r) => k | (g.i(r).zone === 'board' ? g.i(r).kw : g.i(r).def.kw), 0);
       for (const r of g.sel(op.to, c)) {
         if (!onBoard(r)) continue;
         const x = g.i(r);
         const fresh = defs.filter((d) => d.triggers.length || d.statics.length || d.lastBreath || d.active);
-        x.grants = x.grants.concat(fresh).slice(0, 6);
-        for (const d of defs) x.kw |= d.kw & ~(KW.fleeting | KW.bolton);
+        x.grants = x.grants.concat(fresh).slice(0, 10);
+        x.kw |= words & ~(KW.fleeting | KW.bolton);
       }
       return;
     }
@@ -506,7 +515,8 @@ export function execute(g: Game, op: Op, c: Ctx): void {
       }
       return;
     case 'encore':
-      for (const id of me.spellIds.slice(-3)) {
+      // Never copies another Encore: two of them would copy each other forever.
+      for (const id of me.spellIds.filter((s) => s !== 'encore').slice(-3)) {
         const x = ctxFor(c.src, p);
         x.auto = true;
         g.queue.push({ ops: card(id).play ?? [], pc: 0, c: x });
@@ -553,7 +563,8 @@ export function execute(g: Game, op: Op, c: Ctx): void {
       for (const pl of g.players) {
         pl.cards = pl.spells = pl.lost = pl.sacs = pl.nextCreatureDiscount = 0;
         pl.spellIds = [];
-        pl.moved = 0;
+        pl.moved = pl.bodies = 0;
+        pl.truce = false;
         pl.usedGyCreature = pl.usedHealth = false;
         for (const r of [...pl.slots, ...pl.support]) if (r) {
           const x = g.i(r);
@@ -596,6 +607,7 @@ function startTriggers(g: Game, p: PlayerId) {
       c.ev = { type: 'turnStart', p, i: 0, n: g.turn };
       if (t.cond && !t.cond(g, c)) continue;
       g.queue.push({ ops: t.do, pc: 0, c, kind: 'trigger' });
+      if (x.def.type === 'artifact' && g.flag(p, 'doubleRelics', r)) g.queue.push({ ops: t.do, pc: 0, c: cloneCtx(c), kind: 'trigger' });
     }
   }
 }
@@ -614,7 +626,7 @@ function strike(g: Game, c: Ctx) {
   if (y.zone !== 'board' || y.ctrl === c.p) return;
   const back = g.atk(t);
   const spill = g.has(a, KW.overrun) && !g.has(t, KW.shield) ? n - g.hp(t) : 0;
-  g.damage(a, t, n);
+  g.damage(a, t, spill > 0 ? n - spill : n);
   g.damage(t, a, back);
   if (spill > 0) g.damage(a, heroRef(y.ctrl), spill);
 }

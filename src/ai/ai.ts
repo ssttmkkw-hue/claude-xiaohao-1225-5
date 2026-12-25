@@ -72,7 +72,7 @@ export function fingerprint(g: Game, me: PlayerId): number {
   };
   for (const p of [0, 1] as PlayerId[]) {
     const pl = g.players[p];
-    add(pl.hp); add(pl.energy); add(pl.stored); add(pl.hand.length); add(pl.deck.length); add(pl.gy.length); add(pl.spells); add(pl.cards); add(pl.moved);
+    add(pl.hp); add(pl.energy); add(pl.stored); add(pl.hand.length); add(pl.deck.length); add(pl.gy.length); add(pl.spells); add(pl.cards); add(pl.moved * 32 + pl.bodies * 2 + (pl.truce ? 1 : 0));
     for (const r of pl.slots) {
       if (!r) {
         add(0);

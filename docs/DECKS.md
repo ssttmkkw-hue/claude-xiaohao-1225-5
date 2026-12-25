@@ -32,7 +32,7 @@ Free spells, second verses and one very long sentence that ends in fire.
 
 Families: Spell, Chaos. Piloted as: Combo.
 
-2x Borrowed Spark, 3x Spark Scribe, 3x Arc Bolt, 3x Quick Study, 2x Rune Recall, 2x Adept of the Second Verse, 2x Unwritten Dragon, 3x Kindlestorm Magus, 1x Professor Loophole, 2x Index Owl, 1x Encore, 1x Echoing Loom, 2x Rune-Fed Toad, 1x Skybreak, 2x Runescale Wyrm.
+2x Borrowed Spark, 3x Spark Scribe, 3x Arc Bolt, 3x Quick Study, 2x Rune Recall, 2x Adept of the Second Verse, 2x Unwritten Dragon, 2x Kindlestorm Magus, 1x Professor Loophole, 2x Index Owl, 1x Encore, 1x Echoing Loom, 3x Rune-Fed Toad, 1x Skybreak, 2x Runescale Wyrm.
 
 ## Every Mouse Counts
 

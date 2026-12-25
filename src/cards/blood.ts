@@ -68,7 +68,7 @@ export const blood = pack('blood', [
     risk: 'It doesn\'t stop when you want it to. Keep an outlet ready.',
   }),
   artifact('The Red Ledger', 3, 'The first time you lose health on each of your turns, your opponent loses that much too (up to 4).', {
-    triggers: [{ on: 'loseHp', cond: myTurn, max: 1, do: [lose(upTo(4, eventN), 'opp')] }],
+    triggers: [{ on: 'loseHp', cond: (g, c) => g.active === c.p && g.players[c.p].lost === c.ev!.n, max: 1, do: [lose(upTo(4, eventN), 'opp')] }],
     aiValue: 2.5, roles: ['burn', 'build-around'], also: ['artifact', 'spell'],
     use: 'Every Blood Price is now a mutual one. Order matters: make the first loss the big one.',
     risk: 'You start the race behind.',
@@ -117,5 +117,5 @@ export const blood = pack('blood', [
 
 function missing(g: import('../engine/game').Game, c: import('../engine/types').Ctx) {
   const pl = g.players[c.p];
-  return Math.max(0, Math.floor((pl.maxHp - pl.hp) / 4));
+  return Math.max(0, Math.floor((pl.maxHp - pl.hp) / 5));
 }

@@ -1,5 +1,5 @@
 import {
-  artifact, aura, banish, choose, costs, count, creature, destroy, dmg, draw, endTurn, field, foes, freeze, iff, kw, lose, negate, pack, q, run,
+  artifact, aura, banish, choose, costs, count, creature, destroy, dmg, draw, endTurn, exposed, field, foes, freeze, iff, kw, lose, negate, pack, q, run,
   setTrap, spell, toHand, token, trap, win,
 } from './dsl';
 import { isHero } from '../engine/types';
@@ -92,22 +92,20 @@ export const traps = pack('trap', [
   }),
   artifact('Oubliette', 3, 'Arrival: Banish an enemy creature until this leaves play.', {
     play: [choose(foes(), 'harm', 'Lock away which creature?'), run((g, c) => { for (const r of c.t) if (g.i(r).zone === 'board' && !g.i(r).isToken) g.i(r).jail = c.src; }), banish('t')],
-    can: (g, p) => g.creatures((1 - p) as 0 | 1).length > 0,
+    can: (g, p) => exposed(g, p) > 0,
     roles: ['removal', 'bridge'], also: ['artifact', 'neutral'],
     use: 'Clean removal that dodges Last Breath and also counts as an Artifact.',
     risk: 'Destroy the Artifact and the creature returns, Arrival and all.',
   }),
-  spell('Vigil', 2, 'Draw 2 cards. Your creatures can\'t attack this turn.', [draw(2), run((g, c) => { for (const r of g.creatures(c.p)) g.i(r).attacks = 9; })], {
+  spell('Vigil', 2, 'Draw 2 cards. Your creatures can\'t attack this turn.', [draw(2), run((g, c) => { g.players[c.p].truce = true; })], {
     roles: ['draw'], also: ['neutral', 'spell'],
     use: 'Free value for decks that attack rarely. Attack first in decks that do, then cast it.',
-    risk: 'Creatures you play afterwards can still attack, but only if they have Swift.',
+    risk: 'Not even Swift creatures get around it.',
   }),
   artifact('The Long Siege', 5, 'End of your turn: If you lost no health since your last turn ended, add a mark. At 4 marks, you win.', {
     triggers: [
-      { on: 'loseHp', do: [run((g, c) => { g.i(c.src).memo = 1; })] },
       { on: 'turnEnd', do: [
-        iff((g, c) => g.i(c.src).memo === 0, [{ op: 'counter', to: 'self', n: 1 }]),
-        run((g, c) => { g.i(c.src).memo = 0; }),
+        iff((g, c) => g.players[c.p].hurtOn < g.turn - 1, [{ op: 'counter', to: 'self', n: 1 }]),
         iff((g, c) => g.i(c.src).counters >= 4, [win]),
       ] },
     ],

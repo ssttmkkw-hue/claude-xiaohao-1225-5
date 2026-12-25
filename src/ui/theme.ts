@@ -41,6 +41,8 @@ export const TERMS: [string, string][] = [
   ['Freeze', 'The creature misses its next attack.'],
   ['Banish', 'Remove from the duel completely. No Last Breath, no graveyard.'],
   ['Transform', 'Become a different card. Arrival and Last Breath do not trigger.'],
+  ['Use', 'Pay the energy in brackets for this effect. Once per turn.'],
+  ['Token', 'A creature or card made by another card. It ceases to exist when it leaves play.'],
   ['Trap', 'Set face-down. It springs by itself on your opponent\'s turn, the first time its condition is met.'],
   ['Weather', 'A Field that affects both sides. It never affects Elementals.'],
   ['Seal', 'Four different cards. Together in your graveyard, they matter to The Unsealed God.'],

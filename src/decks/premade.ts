@@ -27,8 +27,8 @@ export const PREMADE: Premade[] = [
     3 tin-pup, 3 arc-cannon, 3 bulwark-plating, 2 siphon-coil, 2 blueprint-wall, 2 static-dynamo, 1 overclocker, 3 junkyard-crane,
     2 strip-for-parts, 2 cogling-press, 2 colossus-frame, 1 gestalt-prime, 1 the-shapeless, 1 boiler-foreman, 1 scrap-magnet, 1 rush-order`),
   deck('The Eleventh Draft', ['spell', 'chaos'], 'combo', 'Free spells, second verses and one very long sentence that ends in fire.', `
-    3 spark-scribe, 3 arc-bolt, 3 quick-study, 2 borrowed-spark, 2 rune-recall, 2 adept-of-the-second-verse, 3 kindlestorm-magus,
-    1 professor-loophole, 2 unwritten-dragon, 2 index-owl, 1 encore, 1 echoing-loom, 2 runescale-wyrm, 1 skybreak, 2 rune-fed-toad`),
+    3 spark-scribe, 3 arc-bolt, 3 quick-study, 2 borrowed-spark, 2 rune-recall, 2 adept-of-the-second-verse, 2 kindlestorm-magus,
+    1 professor-loophole, 2 unwritten-dragon, 2 index-owl, 1 encore, 1 echoing-loom, 2 runescale-wyrm, 1 skybreak, 3 rune-fed-toad`),
   deck('Every Mouse Counts', ['beast', 'illusion'], 'aggressive', 'Fills the board with nobodies and then shouts at them until they win.', `
     3 burrow-mouse, 3 pack-howler, 3 rat-kings-shadow, 3 warren-mother, 2 banner-of-the-nameless, 3 alpha-tusker, 2 den-matron, 1 skitterqueen,
     2 stampede, 2 litter, 2 procession-of-candles, 1 wild-communion, 1 the-shapeless, 1 elder-grove-stag, 1 dream-harvester`),

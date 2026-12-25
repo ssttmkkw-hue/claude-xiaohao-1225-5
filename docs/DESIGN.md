@@ -32,7 +32,7 @@ The reading behind this was limited to search results and summaries of articles 
 - Five support slots shared by Artifacts and Traps. One Field, shared by both players.
 - Creatures can't attack on the turn they arrive without Swift. One creature may move per turn.
 - Drawing from an empty deck costs 1 health, then 2, then 3.
-- Other ways to win exist on a few Legendary cards. Each takes several turns to set up and can be seen coming.
+- Other ways to win exist on a few Legendary cards. They are meant to be seen coming: The Unsealed God needs four different Seals in the graveyard, The Long Siege needs turns without losing health, Lady Sixfold needs four sixes, and the Keeper of the Last Page and The Complete Catalogue normally have to survive a turn first.
 
 ## Keeping combos exciting and finite
 
@@ -68,50 +68,52 @@ Temperaments change what it values: aggressive, defensive, combo, resourceful, g
 
 ## Balance
 
-A round robin of all 23 ready-made decks at Standard level, 1,012 duels, each deck in 88 of them. Give or take about 10 points per deck.
+A round robin of all 23 ready-made decks at Standard level, 2,024 duels, each deck in 176 of them. Give or take about 7 points per deck.
 
 | Deck | Wins |
 |---|---|
-| The Eleventh Draft | 67% |
-| Candlelight Procession | 66% |
-| Short Swords Only | 65% |
-| Emberline Ascent | 63% |
-| The Last Page | 59% |
-| Down by the River | 59% |
-| Some Assembly Required | 56% |
+| The Eleventh Draft | 66% |
+| The Fourth Seal | 64% |
+| Short Swords Only | 63% |
+| One Reed, Unbent | 61% |
+| Some Assembly Required | 59% |
+| Second Impressions | 56% |
+| Emberline Ascent | 56% |
+| Four Kinds of Sky | 55% |
 | Paid in Red | 55% |
-| The Fourth Seal | 55% |
-| Locked Doors | 52% |
-| Second Impressions | 52% |
-| What the Graves Return | 51% |
-| Every Mouse Counts | 48% |
-| House of Sixes | 43% |
-| Nothing Personal | 43% |
-| Nine Different Prices | 43% |
-| Four Kinds of Sky | 42% |
-| One Reed, Unbent | 42% |
+| Candlelight Procession | 54% |
+| Down by the River | 53% |
+| Every Mouse Counts | 51% |
+| Locked Doors | 49% |
+| Nothing Personal | 49% |
+| Not Quite You | 45% |
+| What the Graves Return | 44% |
 | Twice Before Breakfast | 41% |
-| Not Quite You | 39% |
+| The Last Page | 41% |
+| One Step at a Time | 40% |
 | Thirty Strangers | 39% |
-| The Quiet Machine | 38% |
-| One Step at a Time | 34% |
+| Nine Different Prices | 39% |
+| House of Sixes | 37% |
+| The Quiet Machine | 33% |
 
-- Going first wins 53% here, and between 49% and 56% across four such runs.
+- Going first wins 54% of these duels.
 - Duels last 15.7 turns on average, both players counted. Half end by turn 15, nine in ten by turn 21.
-- 87 of 1,012 duels were won by something other than damage.
-- The fastest win seen in 68 Expert duels came on turn 8, the winner's fourth.
-- Difficulty matters: with decks swapped evenly, Standard beats Casual in 68% and Expert beats Standard in 64% of 80 duels each.
+- 130 of the 2,024 duels were won by something other than damage.
+- The fastest win seen in 60 Expert duels came on turn 8, the winner's fourth turn.
+- Difficulty matters: with decks swapped evenly, Standard beats Casual in 74% and Expert beats Standard in 70% of 120 duels each.
 
 What changed because of the numbers:
 
-- Decks with too many situational cards lost to anything with a curve. The ready-made lists were rebuilt around cheap openers, and that did more than changing any card.
+- Decks with too many situational cards lost to anything with a curve. The ready-made lists were rebuilt around cheap openers, which lifted "Down by the River" from 13% to about half its duels.
 - Combo decks were weak partly because the computer did not see the payoff coming. It now looks further into lines that leave strong cards castable.
 - Three strategies had parts but no reward: moving creatures, springing traps and healing at full health. Each got a payoff (Maestro of Small Steps, Judge of Small Errors, The Overflowing Cup).
 - Slow Artifacts did nothing on the turn they arrived. Several now pay a little immediately.
 - The strongest cheap creatures lost one health.
 
+A separate review then compared every card's text with its behaviour. It found 27 confirmed problems, among them bonuses that showed up one action late, two Encores that could copy each other until the opponent was dead, and a rare win on the very first turn with the Keeper of the Last Page. Each was fixed in the code or in the printed text, and `tests/audit.test.ts` keeps most of them from returning.
+
 ## Known limits
 
 - The numbers come from computer duels. They show what the computer can pilot, and it is weaker with long combos than with solid creatures. Combo decks are probably better in human hands than the table says.
-- Match length in minutes has not been measured with people. Computer duels last about 15 turns, counting both players.
+- Match length in minutes has not been measured with people. Computer duels last about 16 turns, counting both players.
 - Randomly generated decks still show weak cards when they land in the wrong list, mainly Artifact payoffs. They are meant to be built around.

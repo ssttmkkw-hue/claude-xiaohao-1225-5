@@ -1,5 +1,5 @@
 import {
-  anything, artifact, as, choose, counter, creature, destroy, dmg, draw, enemyHero, field, foes, heal, iff, inGy, kw, later, mine, pack,
+  anything, artifact, as, choose, counter, creature, destroy, dmg, draw, enemyHero, exposed, field, foes, heal, iff, inGy, kw, later, mine, pack,
   plus, pump, put, q, run, sac, spell, toHand, token, trap, win,
 } from './dsl';
 import type { Game } from '../engine/game';
@@ -19,11 +19,13 @@ const offerTwo: Op[] = [
   }),
   iff((_, c) => c.vars.two === 0, [
     { op: 'choose', from: mine({ fresh: true }), n: 1, optional: false, prompt: 'Offer the second creature', as: 'second', intent: 'fodder' },
-    run((g, c) => {
-      for (const r of c.named.second) c.vars.sum += g.i(r).def.cost;
-      c.named.offer = [...c.named.offer, ...c.named.second];
-    }),
+  ], [
+    { op: 'choose', from: mine({ fresh: true }), n: 1, optional: true, prompt: 'The Acolyte is enough. Offer another creature anyway?', as: 'second', intent: 'fodder' },
   ]),
+  run((g, c) => {
+    for (const r of c.named.second) c.vars.sum += g.i(r).def.cost;
+    c.named.offer = [...c.named.offer, ...c.named.second];
+  }),
 ];
 const canOfferTwo = (g: Game, p: PlayerId) => {
   const list = g.creatures(p);
@@ -55,7 +57,7 @@ export const ritual = pack('ritual', [
   spell('Rite of Unmaking', 4, 'Ritual. Sacrifice a creature. Destroy up to 2 enemy creatures.', [
     choose(mine(), 'fodder', 'Offer which creature?'), sac('t'), choose(foes(), 'harm', 'Destroy up to 2 creatures', { n: 2, opt: true }), destroy('t'),
   ], {
-    sub: 'Ritual', can: (g, p) => g.creatures(p).length > 0 && g.creatures((1 - p) as PlayerId).length > 0,
+    sub: 'Ritual', can: (g, p) => g.creatures(p).length > 0 && exposed(g, p) > 0,
     roles: ['removal', 'sac outlet', 'control'], also: ['beast', 'machine', 'undead'],
     use: 'A Mouse for their two best creatures is a fair trade. Fair to you.',
     risk: 'Worthless with an empty board, so protect your fodder.',
@@ -120,12 +122,12 @@ export const ritual = pack('ritual', [
     use: 'Symmetrical, but most opponents never sacrifice anything.',
     risk: 'Mirror matches, and any other Field.',
   }),
-  creature('High Priestess Ninurai', 5, 3, 5, 'Cultist', 'The first other creature you sacrifice each turn returns to play at the end of the turn.', {
-    triggers: [{ on: 'sacrifice', other: true, max: 1, is: { type: 'creature', token: false }, cond: (g, c) => g.i(c.ev!.i).zone === 'gy', do: [
-      later('turnEnd', [run((g, c) => { if (g.i(c.ev!.i).zone !== 'gy') c.ev = undefined; }), put('it')]),
+  creature('High Priestess Ninurai', 5, 3, 5, 'Cultist', 'At the end of each turn, the first other creature of your own that you sacrificed that turn returns to play.', {
+    triggers: [{ on: 'sacrifice', other: true, max: 1, is: { type: 'creature', token: false }, cond: (g, c) => g.i(c.ev!.i).zone === 'gy' && g.i(c.ev!.i).owner === c.p, do: [
+      later('turnEnd', [run((g, c) => { if (g.i(c.ev!.i).zone !== 'gy' || g.i(c.src).zone !== 'board') c.ev = undefined; }), put('it')]),
     ] }],
     legendary: true, aiValue: 3, roles: ['build-around', 'revival', 'recycling'], also: ['undead', 'machine', 'illusion'],
-    use: 'Sacrifice the same creature every turn. Last Breath now, Arrival later. Works with borrowed creatures only for their owner.',
+    use: 'Sacrifice the same creature every turn. Last Breath now, Arrival later. Borrowed creatures stay in their owner\'s graveyard.',
     risk: 'Tokens don\'t return, and she must survive each turn.',
   }),
   creature('Azhkar, the Maw Beneath', 9, 8, 8, 'Demon', 'Overrun. Arrival: Destroy all enemy creatures that cost 4 or less.', {
@@ -135,7 +137,7 @@ export const ritual = pack('ritual', [
     risk: 'A dead card if the shortcut never comes.',
   }),
   spell('Procession of Candles', 3, 'Summon three 1/1 Candlebearers.', [token('candlebearer', 3)], {
-    roles: ['tokens', 'starter'], also: ['beast', 'illusion', 'machine'],
+    needsRoom: true, roles: ['tokens', 'starter'], also: ['beast', 'illusion', 'machine'],
     use: 'Three offerings, or three bodies for a Banner. Cultists also count as a creature type.',
     risk: 'Low impact by itself.',
   }),

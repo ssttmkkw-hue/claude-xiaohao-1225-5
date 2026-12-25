@@ -70,7 +70,7 @@ export const machine = pack('machine', [
     risk: 'You must have something worth less than three small cards.',
   }),
   creature('Boiler Foreman', 4, 3, 4, 'Machine', 'Whenever you sacrifice something, gain 1 energy (3 times per turn).', {
-    triggers: [{ on: 'sacrifice', max: 3, do: [energy(1)] }],
+    triggers: [{ on: 'sacrifice', max: 3, do: [energy((_, c) => c.ev!.n)] }],
     aiValue: 1.5, roles: ['ramp', 'build-around', 'bridge'], also: ['ritual', 'undead', 'blood'],
     use: 'Turns rituals and altars into free actions. The bridge between Machines and anything that burns creatures.',
     risk: 'Needs both fodder and an outlet.',
@@ -97,7 +97,7 @@ export const machine = pack('machine', [
     use: 'Fuses a board into one titan, and still pays out every sacrifice and Last Breath trigger on the way.',
     risk: 'All eggs, one basket: a single Toadstool Hex undoes everything.',
   }),
-  creature('Scrap Magnet', 4, 3, 3, 'Machine', 'Arrival: Take control of an enemy Artifact.', {
+  creature('Scrap Magnet', 4, 3, 3, 'Machine', 'Arrival: If you have a free support slot, take control of an enemy Artifact.', {
     play: [choose(q('artifacts', 'opp'), 'harm', 'Steal which Artifact?'), run((g, c) => {
       const r = c.t[0];
       if (!r || g.i(r).zone !== 'support') return;

@@ -25,18 +25,18 @@ export const undead = pack('undead', [
   spell('Shallow Grave', 2, 'Summon a creature that costs 3 or less from your graveyard.', [
     choose(gyCreatures(3), 'best', 'Bring back which creature?'), put('t'),
   ], {
-    roles: ['revival', 'extender'], also: ['spell', 'machine'],
+    needsRoom: true, roles: ['revival', 'extender'], also: ['spell', 'machine'],
     use: 'Arrivals trigger again. Great with creatures whose value is the entrance rather than the body.',
     risk: 'Dead early if nothing has died yet.',
   }),
   spell('Open the Barrow', 5, 'Summon any creature from your graveyard. Lose health equal to its cost.', [
     choose(q('gy', 'me', { type: 'creature' }), 'best', 'Bring back which creature?'), put('t'), lose((g, c) => (c.t[0] ? g.i(c.t[0]).def.cost : 0)),
   ], {
-    roles: ['revival', 'finisher', 'high risk'], also: ['blood', 'dragon', 'ritual'],
+    needsRoom: true, roles: ['revival', 'finisher', 'high risk'], also: ['blood', 'dragon', 'ritual'],
     use: 'Turn five giants. Blood decks even want the health loss.',
     risk: 'A ten-cost creature takes ten health with it. Answered by any removal or Border Patrol.',
   }),
-  creature('Marrow Collector', 3, 2, 4, 'Undead', 'Whenever another friendly creature dies, your next creature this turn costs 1 less.', {
+  creature('Marrow Collector', 3, 2, 4, 'Undead', 'Whenever another friendly creature dies, your next creature this turn costs 1 less (4 times per turn).', {
     triggers: [{ on: 'death', other: true, max: 4, cond: (g, c) => g.active === c.p, do: [run((g, c) => { g.players[c.p].nextCreatureDiscount++; })] }],
     aiValue: 1.5, roles: ['extender', 'cost control', 'build-around'], also: ['ritual', 'machine', 'beast'],
     use: 'Sacrifice three tokens, then drop something enormous. The discount stacks until you play a creature.',
@@ -79,7 +79,7 @@ export const undead = pack('undead', [
       return Math.min(6, kinds.size);
     }),
   ], {
-    roles: ['build-around', 'tokens', 'finisher'], also: ['neutral', 'beast', 'ritual'],
+    needsRoom: true, roles: ['build-around', 'tokens', 'finisher'], also: ['neutral', 'beast', 'ritual'],
     use: 'Rewards the least focused deck imaginable. Two-type creatures count twice; The Shapeless counts for all.',
     risk: 'Terrible in a deck with one creature type, slow without self-mill.',
   }),
@@ -89,7 +89,7 @@ export const undead = pack('undead', [
     use: 'Eats the enemy\'s revival targets, or your own cards to feed Barrow Architect.',
     risk: 'A plain 2/3 on turn three.',
   }),
-  field('River of Return', 2, 'Arrival: Return a creature from your graveyard to your hand. The first creature each player loses each turn returns to its owner\'s hand.', {
+  field('River of Return', 2, 'Arrival: Return a creature from your graveyard to your hand. The first non-token creature each player loses each turn returns to its owner\'s hand.', {
     play: [choose(q('gy', 'me', { type: 'creature' }), 'best', 'Fish out which creature?'), toHand('t')],
     triggers: [
       { on: 'death', who: 'me', max: 1, is: { token: false }, do: [toHand('it')] },
@@ -102,7 +102,7 @@ export const undead = pack('undead', [
   spell('Second Dawn', 3, 'Summon every friendly creature that died this turn from your graveyard.', [
     put(q('gy', 'me', { type: 'creature', fn: (g, i) => g.i(i).diedOn === g.turn })),
   ], {
-    can: (g, p) => g.players[p].gy.some((i) => g.i(i).def.type === 'creature' && g.i(i).diedOn === g.turn),
+    needsRoom: true, can: (g, p) => g.players[p].gy.some((i) => g.i(i).def.type === 'creature' && g.i(i).diedOn === g.turn),
     roles: ['revival', 'build-around'], also: ['ritual', 'machine', 'neutral'],
     use: 'Pay for a ritual with real creatures, then take them all back. Also turns Reset the Table one-sided.',
     risk: 'Unplayable unless something of yours died on your own turn.',

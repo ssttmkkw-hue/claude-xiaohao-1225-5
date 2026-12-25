@@ -50,7 +50,9 @@ export type EvType =
   | 'turnStart' | 'turnEnd' | 'play' | 'spell' | 'spellDeclare' | 'summon' | 'death' | 'sacrifice'
   | 'attack' | 'damaged' | 'heroDamaged' | 'loseHp' | 'heal' | 'discard' | 'draw' | 'toGy' | 'leaveGy'
   | 'shuffle' | 'evolve' | 'transform' | 'fieldChange' | 'trapSprung' | 'energy' | 'bolt' | 'create'
-  | 'activate' | 'roll' | 'freeze' | 'leaveBoard' | 'move' | 'overheal';
+  | 'activate' | 'roll' | 'freeze' | 'leaveBoard' | 'move' | 'overheal'
+  /** After everything has died that dies at the end of a turn. */
+  | 'dusk';
 
 export interface Ev {
   type: EvType;
@@ -193,7 +195,8 @@ export type Flag =
 export type Static =
   | { k: 'aura'; who: Who; is?: Filter; scope?: 'self' | 'behind' | 'ahead'; atk?: Num; hp?: Num; kw?: number; cond?: Cond }
   | { k: 'cost'; who: Who; is?: Filter; n: Num; cond?: Cond }
-  | { k: 'flag'; f: Flag; who?: Who };
+  /** `settled`: only once the card has been in play since the start of the turn. */
+  | { k: 'flag'; f: Flag; who?: Who; settled?: boolean };
 
 export type Role =
   | 'starter' | 'extender' | 'search' | 'draw' | 'ramp' | 'sac outlet' | 'graveyard filler' | 'revival'
@@ -219,6 +222,8 @@ export interface CardDef {
   echo?: number;
   /** Spell effect, or the effect of a creature/artifact/field entering play. */
   play?: Op[];
+  /** Pointless without a free creature slot, so it can't be played on a full board. */
+  needsRoom?: boolean;
   lastBreath?: Op[];
   triggers: Trigger[];
   trap?: Trigger;
@@ -265,6 +270,8 @@ export interface Inst {
   attacks: number;
   /** Turn on which it came under its current controller. */
   since: number;
+  /** Turn on which this card entered play. */
+  born: number;
   counters: number;
   costMod: number;
   tCost: number;
@@ -316,6 +323,12 @@ export interface Player {
   cards: number;
   spells: number;
   spellIds: string[];
+  /** Creatures played as cards this turn. */
+  bodies: number;
+  /** Set while this player's creatures may not attack this turn. */
+  truce: boolean;
+  /** Turn of the most recent health loss. */
+  hurtOn: number;
   lost: number;
   sacs: number;
   /** Whole-game tallies. */
