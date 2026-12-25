@@ -62,7 +62,7 @@ export const undead = pack('undead', [
   }),
   artifact('Twin-Toll Bell', 3, 'Your Last Breath abilities trigger twice.', {
     statics: [{ k: 'flag', f: 'doubleLastBreath' }],
-    legendary: true, aiValue: 1.5, roles: ['build-around'], also: ['artifact', 'ritual', 'illusion'],
+    legendary: true, aiValue: 2.5, roles: ['build-around'], also: ['artifact', 'ritual', 'illusion'],
     use: 'Makes death the most profitable thing your creatures do. Fleeting copies ring it too.',
     risk: 'No effect on its own.',
   }),
@@ -89,7 +89,8 @@ export const undead = pack('undead', [
     use: 'Eats the enemy\'s revival targets, or your own cards to feed Barrow Architect.',
     risk: 'A plain 2/3 on turn three.',
   }),
-  field('River of Return', 2, 'The first creature each player loses each turn returns to its owner\'s hand.', {
+  field('River of Return', 2, 'Arrival: Return a creature from your graveyard to your hand. The first creature each player loses each turn returns to its owner\'s hand.', {
+    play: [choose(q('gy', 'me', { type: 'creature' }), 'best', 'Fish out which creature?'), toHand('t')],
     triggers: [
       { on: 'death', who: 'me', max: 1, is: { token: false }, do: [toHand('it')] },
       { on: 'death', who: 'opp', max: 1, is: { token: false }, do: [toHand('it')] },
@@ -98,7 +99,7 @@ export const undead = pack('undead', [
     use: 'Symmetrical on paper. You are the one sacrificing creatures with strong Arrivals every turn.',
     risk: 'Hands your opponent their best creature back too.',
   }),
-  spell('Second Dawn', 4, 'Summon every friendly creature that died this turn from your graveyard.', [
+  spell('Second Dawn', 3, 'Summon every friendly creature that died this turn from your graveyard.', [
     put(q('gy', 'me', { type: 'creature', fn: (g, i) => g.i(i).diedOn === g.turn })),
   ], {
     can: (g, p) => g.players[p].gy.some((i) => g.i(i).def.type === 'creature' && g.i(i).diedOn === g.turn),

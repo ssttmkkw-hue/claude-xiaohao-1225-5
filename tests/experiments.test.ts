@@ -66,6 +66,20 @@ describe('laboratory experiments', () => {
     play(g, 'ruinous-thesis', [EN]);
     expect(g.players[1].hp).toBeLessThanOrEqual(9);
   });
+  it('turns the formation around and blows up the engines', () => {
+    const g = open('Which way is forward?');
+    play(g, 'about-face');
+    play(g, 'cull-the-weak', ['banshee-choir']);
+    expect(ids(g, 1).sort()).toEqual(['old-gatekeeper', 'old-gatekeeper', 'patient-sentinel', 'warren-mother']);
+  });
+  it('pays for every step of the dance', () => {
+    const g = open('Dancing lesson');
+    play(g, 'maestro-of-small-steps', [], { slot: 2 });
+    g.apply({ t: 'move', i: find(g, 'thornback-boar', 0), slot: 1 });
+    expect(['thornback-boar', 'burrow-mouse'].map((id) => g.atk(find(g, id, 0)))).toEqual([4, 2]);
+    g.apply({ t: 'move', i: find(g, 'maestro-of-small-steps', 0), slot: 5 });
+    expect(g.atk(find(g, 'maestro-of-small-steps', 0))).toBe(4);
+  });
   it('unseals the God', () => {
     const g = open('Four small Seals');
     play(g, 'cull-the-weak');

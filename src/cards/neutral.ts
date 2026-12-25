@@ -1,5 +1,5 @@
 import {
-  anything, artifact, aura, banish, choose, cheaper, costs, creature, destroy, dmg, draw, field, foes, heal, iff, kw, pack, q, sac, spell,
+  anything, artifact, aura, banish, buff, choose, cheaper, costs, counter, creature, destroy, dmg, draw, eventN, field, foes, heal, iff, kw, pack, q, run, sac, spell,
   toDeck, toHand, anyone,
 } from './dsl';
 import { TRIBES } from './tokens';
@@ -25,11 +25,12 @@ export const neutral = pack('neutral', [
     use: 'Puts a creature you wanted to summon from the deck back where it belongs. Also a shuffle trigger.',
     risk: 'Doesn\'t gain a card by itself.',
   }),
-  artifact('The Overdue Library', 3, 'Whenever a card is shuffled into your deck, draw a card and reduce its cost by 1 (twice per turn).', {
+  artifact('The Overdue Library', 3, 'Arrival: Shuffle up to 2 cards from your hand into your deck. Whenever a card is shuffled into it, draw one that costs 1 less (twice per turn).', {
+    play: [choose(q('hand', 'me'), 'fodder', 'Return up to 2 cards to the library', { n: 2, opt: true }), toDeck('t')],
     triggers: [{ on: 'shuffle', max: 2, do: [draw(1), cheaper('last', -1)] }],
     legendary: true, aiValue: 1.5, roles: ['build-around', 'draw', 'cost control'], also: ['artifact', 'illusion'],
-    use: 'Recurring Dream turns into draw three with a discount. Look for every card that shuffles.',
-    risk: 'Shuffle effects are rare, so you really have to build for it.',
+    use: 'Trades two bad cards for two cheaper ones at once. Recurring Dream and Night Smuggler keep it open.',
+    risk: 'After the first exchange it only works in a deck that keeps shuffling.',
   }),
   artifact('Vacant Crown', 3, 'While your hand is empty, your creatures have +2/+1.', {
     statics: [aura(undefined, { atk: 2, hp: 1, cond: (g, c) => g.players[c.p].hand.length === 0 })],
@@ -72,7 +73,8 @@ export const neutral = pack('neutral', [
   spell('Reset the Table', 7, 'Destroy all creatures.', [destroy(anyone())], {
     aiWhen: (g, p) => {
       const sum = (q: 0 | 1) => g.creatures(q).reduce((s, r) => s + g.worth(r), 0);
-      return sum((1 - p) as 0 | 1) > sum(p) + 8;
+      const back = g.players[p].hand.some((r) => g.i(r).def.id === 'second-dawn');
+      return sum((1 - p) as 0 | 1) > (back ? 4 : sum(p) + 8);
     },
     roles: ['removal', 'control', 'build-around'], also: ['undead', 'beast', 'trap'],
     use: 'Creatures with Last Breath, Second Dawn or a graveyard plan make it one-sided.',
@@ -106,6 +108,27 @@ export const neutral = pack('neutral', [
     roles: ['healing', 'defense'], also: ['weather', 'blood'],
     use: 'Undoes a Blood Price and triggers Rainsinger.',
     risk: 'Wasted at full health.',
+  }),
+  creature('Maestro of Small Steps', 4, 3, 4, 'Fey', 'You may move twice each turn. Whenever a friendly creature moves, it gains +1/+1 (3 times per turn).', {
+    statics: [{ k: 'flag', f: 'secondMove' }], triggers: [{ on: 'move', max: 3, do: [buff('it', 1, 1)] }],
+    legendary: true, aiValue: 2.5, roles: ['build-around', 'buff'], also: ['beast', 'machine', 'trap'],
+    use: 'Turns the formation into a resource. Trading places counts for both dancers, and position cards get two chances to be right.',
+    risk: 'Spread the bonus and it looks harmless; stack it and one removal takes it all.',
+  }),
+  spell('About Face', 2, 'Swap your opponent\'s Frontline with their Backline.', [run((g, c) => g.flipRows((1 - c.p) as 0 | 1))], {
+    can: (g, p) => g.creatures((1 - p) as 0 | 1).length > 0,
+    roles: ['disruption', 'control', 'build-around'], also: ['weather', 'undead', 'trap'],
+    use: 'Drags the hidden engine into the open and sends the wall to the back. Frontline damage and Weather suddenly hit the right creatures.',
+    risk: 'Does nothing about the creatures themselves, and Reach attackers barely notice.',
+  }),
+  artifact('The Overflowing Cup', 3, 'Healing beyond your starting health collects here. Use (1): Spend it all to deal that much damage to any target.', {
+    triggers: [{ on: 'overheal', do: [counter(eventN)] }],
+    active: { label: 'Pour it out', cost: 1, cond: (g, c) => g.i(c.src).counters > 0, do: [
+      choose(anything, 'harm', 'Pour it over which target?'), run((g, c) => { c.vars.n = g.i(c.src).counters; g.i(c.src).counters = 0; }), dmg((_, c) => c.vars.n, 't'),
+    ] },
+    legendary: true, aiValue: 1, roles: ['build-around', 'finisher', 'healing'], also: ['weather', 'blood', 'trap', 'artifact'],
+    use: 'Every wasted point of healing becomes a weapon. Gentle Rain fills it by itself, Drain and Siphon Soul do the rest.',
+    risk: 'Useless while you are actually losing.',
   }),
   creature('Vanguard Drummer', 2, 1, 3, 'Warden', 'The creature in front of this has +2/+1.', {
     statics: [aura(undefined, { scope: 'ahead', atk: 2, hp: 1 })],

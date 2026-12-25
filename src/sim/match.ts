@@ -38,7 +38,8 @@ export function playMatch(seats: [Seat, Seat], seed: number, first?: PlayerId): 
   const r: MatchResult = {
     winner: 'draw', reason: '', turns: 0, first: g.first, dealt: [0, 0], played: [{}, {}], used: [{}, {}], stranded: [{}, {}], idle: [0, 0], ownTurns: [0, 0], seen: [{}, {}],
   };
-  const used = new Set<number>();
+  // Remembered by the name the card had on arrival, since cards may change shape later.
+  const used = new Map<number, string>();
   let turn = 0;
   let acted = true;
   for (let steps = 0; g.winner === null && steps < 4000; steps++) {
@@ -52,22 +53,22 @@ export function playMatch(seats: [Seat, Seat], seed: number, first?: PlayerId): 
     const a = ai[p].decide(g);
     if (a.t === 'play') {
       bump(r.played[p], g.i(a.i).def.id);
-      used.add(a.i);
+      if (!used.has(a.i)) used.set(a.i, g.i(a.i).def.id);
       acted = true;
     } else if (a.t === 'use') acted = true;
     g.apply(a);
-    for (const pl of g.players) for (const i of pl.slots) if (i) used.add(i);
+    for (const pl of g.players) for (const i of pl.slots) if (i && !used.has(i)) used.set(i, g.i(i).def.id);
   }
   r.winner = g.winner ?? 'draw';
   r.reason = g.winReason || 'step limit';
   r.turns = g.turn;
   r.dealt = [g.players[0].dealt, g.players[1].dealt];
   for (const p of [0, 1] as PlayerId[]) {
-    for (const i of used) if (g.i(i).owner === p && !g.i(i).isToken) bump(r.used[p], g.i(i).def.id);
+    for (const [i, id] of used) if (g.i(i).owner === p && !g.i(i).isToken) bump(r.used[p], id);
     for (const i of g.players[p].hand) bump(r.stranded[p], g.i(i).def.id);
     for (let k = 1; k < g.insts.length; k++) {
       const x = g.i(k);
-      if (x.owner === p && x.zone !== 'deck' && !x.isToken) bump(r.seen[p], x.def.id);
+      if (x.owner === p && x.zone !== 'deck' && !x.isToken) bump(r.seen[p], used.get(k) ?? x.def.id);
     }
   }
   return r;

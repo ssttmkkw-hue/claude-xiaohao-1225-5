@@ -22,9 +22,11 @@ export interface Weights {
   /** Fear of the enemy's next attack and hope for my own. */
   fear: number;
   hope: number;
+  /** How strongly castable cards steer the search within a turn. */
+  plan: number;
 }
 
-const base: Weights = { face: 1, self: 1, board: 1, cards: 1, engine: 1, graveyard: 1, progress: 1, guard: 1, noise: 0, hand: 2.3, trap: 2.2, atk: 1, hp: 0.85, fear: 7, hope: 4 };
+const base: Weights = { face: 1, self: 1, board: 1, cards: 1, engine: 1, graveyard: 1, progress: 1, guard: 1, noise: 0, hand: 2.3, trap: 2.2, atk: 1, hp: 0.85, fear: 7, hope: 4, plan: 1 };
 
 export const PERSONALITIES: Record<Personality, { name: string; blurb: string; w: Weights }> = {
   balanced: { name: 'Balanced', blurb: 'Weighs board, cards and health evenly.', w: base },

@@ -472,6 +472,7 @@ export function execute(g: Game, op: Op, c: Ctx): void {
         g.players[x.ctrl].slots[to] = r;
         x.slot = to;
         if (g.logs) g.note('move', `${x.def.name} is moved to the ${to < 3 ? 'Frontline' : 'Backline'}.`, r);
+        g.emit('move', x.ctrl, r, 1);
       }
       return;
     case 'swapStats':
@@ -552,7 +553,8 @@ export function execute(g: Game, op: Op, c: Ctx): void {
       for (const pl of g.players) {
         pl.cards = pl.spells = pl.lost = pl.sacs = pl.nextCreatureDiscount = 0;
         pl.spellIds = [];
-        pl.moved = pl.usedGyCreature = pl.usedHealth = false;
+        pl.moved = 0;
+        pl.usedGyCreature = pl.usedHealth = false;
         for (const r of [...pl.slots, ...pl.support]) if (r) {
           const x = g.i(r);
           x.attacks = 0;

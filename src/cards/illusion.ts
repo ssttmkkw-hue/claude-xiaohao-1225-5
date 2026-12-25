@@ -67,7 +67,7 @@ export const illusion = pack('illusion', [
       { on: 'play', who: 'me', is: { type: 'creature' }, max: 1, cond: (g, c) => g.i(c.ev!.i).zone === 'board', do: [as([copy('it', 'board', 1, { stats: [1, 1], kw: kw('fleeting') })])] },
       { on: 'play', who: 'opp', is: { type: 'creature' }, max: 1, cond: (g, c) => g.i(c.ev!.i).zone === 'board', do: [as([copy('it', 'board', 1, { stats: [1, 1], kw: kw('fleeting') })])] },
     ],
-    aiValue: 2, roles: ['build-around', 'copy', 'tokens'], also: ['ritual', 'undead', 'neutral'],
+    aiValue: 3, roles: ['build-around', 'copy', 'tokens'], also: ['ritual', 'undead', 'neutral'],
     use: 'Doubles one Arrival per turn and hands you a free sacrifice each time.',
     risk: 'Your opponent gets the same. Take more from it than they do.',
   }),
@@ -97,7 +97,7 @@ export const illusion = pack('illusion', [
     legendary: true, aiWhen: (g, p) => g.creatures(p).length <= 3 && g.creatures(p).some((r) => g.i(r).def.cost >= 3),
     roles: ['finisher', 'copy', 'build-around'], also: ['dragon', 'beast', 'neutral'],
     use: 'Up to five extra Arrivals at once. The question is not whether to win, but with what.',
-    risk: 'Eight energy and vulnerable to every board wipe.',
+    risk: 'Seven energy and vulnerable to every board wipe.',
   }),
   spell('Inversion', 1, 'Swap a creature\'s Attack and Health.', [choose(anyone(), 'best', 'Invert which creature?'), swapStats('t')], {
     roles: ['tech', 'removal', 'buff'], also: ['spell', 'chaos', 'neutral'],

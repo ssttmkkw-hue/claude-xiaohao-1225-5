@@ -64,7 +64,7 @@ export const beast = pack('beast', [
     use: 'Covers every token in the game: Mice, Coglings, Revenants, Fleeting copies.',
     risk: 'Zero effect until you have a token maker going.',
   }),
-  spell('Great Migration', 3, 'Return up to 3 friendly creatures to your hand. They cost 2 less this turn.', [
+  spell('Great Migration', 2, 'Return up to 3 friendly creatures to your hand. They cost 2 less this turn.', [
     choose(mine({ token: false }), 'best', 'Return up to 3 creatures', { n: 3, opt: true }), bounce('t', -2, true),
   ], {
     can: (g, p) => g.creatures(p).some((r) => !g.i(r).isToken),

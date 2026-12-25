@@ -4,7 +4,7 @@ import {
 
 /** Your health is a resource with exactly one point that matters: the last one. */
 export const blood = pack('blood', [
-  creature('Eager Imp', 1, 3, 2, 'Demon', 'Arrival: You lose 2 health.', {
+  creature('Eager Imp', 1, 3, 1, 'Demon', 'Arrival: You lose 2 health.', {
     play: [lose(2)],
     roles: ['starter', 'high risk'], also: ['ritual'],
     use: 'The best attack for one energy, and the health loss is a trigger.',
@@ -24,7 +24,7 @@ export const blood = pack('blood', [
     use: 'Skips ahead two turns, once. It is also a free spell for Surge.',
     risk: 'Costs a card and health for pure tempo.',
   }),
-  creature('Scarred Zealot', 2, 2, 3, ['Demon', 'Cultist'], 'Whenever you lose health on your turn, gain +1/+1 (twice per turn).', {
+  creature('Scarred Zealot', 2, 2, 2, ['Demon', 'Cultist'], 'Whenever you lose health on your turn, gain +1/+1 (twice per turn).', {
     triggers: [{ on: 'loseHp', cond: myTurn, max: 2, do: [buff('self', 1, 1)] }],
     aiValue: 1.5, roles: ['buff', 'build-around'],
     use: 'Turns every painful card into permanent stats.',
@@ -55,10 +55,10 @@ export const blood = pack('blood', [
     use: 'An eight-cost monster on turn five, plus your full energy for the rest of the turn.',
     risk: 'It isn\'t optional: the first card always costs health.',
   }),
-  creature('Debt Collector', 4, 3, 3, 'Demon', 'Overrun. Has +1/+1 for every 4 health you are missing.', {
+  creature('Debt Collector', 4, 3, 3, 'Demon', 'Overrun. Has +1/+1 for every 5 health you are missing.', {
     kw: kw('overrun'), statics: [aura(undefined, { scope: 'self', atk: missing, hp: missing })],
     roles: ['finisher', 'buff'],
-    use: 'At 9 health it is a 7/7 for 4. Healing makes it smaller, so decide.',
+    use: 'At 10 health it is a 6/6 for 4. Healing makes it smaller, so decide.',
     risk: 'It asks you to stand at the edge.',
   }),
   creature('Phlebotomist', 3, 2, 4, ['Demon', 'Mage'], 'End of your turn: Lose 2 health and draw a card.', {

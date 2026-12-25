@@ -33,7 +33,7 @@ type Delayed = { when: 'myTurnStart' | 'turnEnd'; p: PlayerId; ops: Op[]; c: Ctx
 
 const blankPlayer = (hp: number): Player => ({
   hp, maxHp: hp, energy: 0, maxEnergy: 0, stored: 0, deck: [], hand: [], gy: [], banished: [],
-  slots: [0, 0, 0, 0, 0, 0], support: [], fatigue: 0, moved: false, usedGyCreature: false, usedHealth: false,
+  slots: [0, 0, 0, 0, 0, 0], support: [], fatigue: 0, moved: 0, usedGyCreature: false, usedHealth: false,
   nextCreatureDiscount: 0, mulliganed: false, cards: 0, spells: 0, spellIds: [], lost: 0, sacs: 0, evolved: 0, dealt: 0,
 });
 
@@ -479,11 +479,13 @@ export class Game {
       if (this.canUse(r)) out.push({ t: 'use', i: r });
     }
     for (const r of pl.support) if (this.canUse(r)) out.push({ t: 'use', i: r });
-    if (!pl.moved) {
+    if (this.movesLeft(p) > 0) {
       for (const r of this.creatures(p)) {
         const to = this.freeSlot(p, this.row(r) === 0 ? 1 : 0);
         if (to >= 0) out.push({ t: 'move', i: r, slot: to });
       }
+      // Trading places is only worth listing for whoever is paid to move.
+      if (this.flag(p, 'secondMove')) for (let k = 0; k < 3; k++) if (pl.slots[k] && pl.slots[k + 3]) out.push({ t: 'move', i: pl.slots[k], slot: k + 3 });
     }
     out.push({ t: 'end' });
     return out;
@@ -538,10 +540,13 @@ export class Game {
       }
       case 'move': {
         const x = this.insts[a.i];
-        if (pl.moved || x.zone !== 'board' || x.ctrl !== p || a.slot < 0 || a.slot > 5 || a.slot === x.slot) throw new Error('Illegal move.');
-        pl.moved = true;
+        if (this.movesLeft(p) <= 0 || x.zone !== 'board' || x.ctrl !== p || a.slot < 0 || a.slot > 5 || a.slot === x.slot) throw new Error('Illegal move.');
+        pl.moved++;
+        const partner = pl.slots[a.slot];
         this.swapSlots(p, x.slot, a.slot);
         if (this.logs) this.note('move', `${x.def.name} moves to the ${a.slot < 3 ? 'Frontline' : 'Backline'}.`, a.i);
+        this.emit('move', p, a.i, 1);
+        if (partner) this.emit('move', p, partner, 1);
         this.settle();
         break;
       }
@@ -947,6 +952,17 @@ export class Game {
     return true;
   }
 
+  movesLeft(p: PlayerId): number {
+    return (this.flag(p, 'secondMove') ? 2 : 1) - this.players[p].moved;
+  }
+  /** The whole Frontline trades places with the whole Backline. */
+  flipRows(p: PlayerId) {
+    for (let k = 0; k < 3; k++) this.swapSlots(p, k, k + 3);
+    if (this.logs) this.note('move', `${this.names[p]}'s Frontline and Backline trade places.`);
+    for (const r of this.creatures(p)) this.emit('move', p, r, 1);
+    this.settle();
+  }
+
   private swapSlots(p: PlayerId, a: number, b: number) {
     const s = this.players[p].slots;
     const x = s[a];
@@ -1060,6 +1076,7 @@ export class Game {
       const pl = this.players[heroOwner(to)];
       got = Math.max(0, Math.min(n, pl.maxHp - pl.hp));
       pl.hp += got;
+      if (n > got) this.emit('overheal', heroOwner(to), to, n - got);
     } else {
       const x = this.insts[to];
       if (x.zone !== 'board') return 0;

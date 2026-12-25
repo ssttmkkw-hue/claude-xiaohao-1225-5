@@ -1,4 +1,4 @@
-import { anything, artifact, choose, creature, dmg, draw, energy, kw, lose, mine, pack, put, q, run, sac, spell, toHand, token, win } from './dsl';
+import { anything, artifact, choose, creature, dmg, draw, energy, iff, kw, lose, mine, pack, put, q, run, sac, spell, toHand, token, win } from './dsl';
 import { card } from '../engine/registry';
 
 const gyCosts = (g: import('../engine/game').Game, p: 0 | 1) => new Set(g.players[p].gy.map((r) => g.i(r).def.cost)).size;
@@ -11,13 +11,14 @@ export const artifacts = pack('artifact', [
     use: 'Most build-around Artifacts cost 3 or less. This makes three copies feel like six.',
     risk: 'No target means a vanilla 2/2.',
   }),
-  artifact('Grand Orrery', 3, 'Start of your turn: If you control another Artifact, draw a card and gain 1 energy.', {
+  artifact('Grand Orrery', 3, 'Arrival and start of your turn: If you control another Artifact, draw a card and gain 1 energy.', {
+    play: [iff((g, c) => g.artifacts(c.p).length >= 2, [draw(1), energy(1)])],
     triggers: [{ on: 'turnStart', cond: (g, c) => g.artifacts(c.p).length >= 2, do: [draw(1), energy(1)] }],
     aiValue: 2.5, roles: ['draw', 'ramp', 'build-around'],
     use: 'The heartbeat of the engine deck.',
-    risk: 'Three energy that do nothing until your next turn, and nothing at all alone.',
+    risk: 'Nothing at all without company, and it paints a target on the rest of the engine.',
   }),
-  artifact('Clay Kiln', 3, 'Use (1): Summon a 2/2 Clay Golem with Guard.', {
+  artifact('Clay Kiln', 2, 'Use (1): Summon a 2/2 Clay Golem with Guard.', {
     active: { label: 'Fire a golem', cost: 1, cond: (g, c) => g.hasRoom(c.p), do: [token('clay-golem', 1, { kw: kw('guard') })] },
     aiValue: 2.5, roles: ['tokens', 'build-around'], also: ['machine', 'ritual', 'beast'],
     use: 'A wall each turn for one energy, and also a Bolt-On host, a sacrifice, or a Banner carrier.',
@@ -111,8 +112,8 @@ export const artifacts = pack('artifact', [
     use: 'Spend a Hoard, Melt Down an Oubliette, destroy a Censer: everything is under warranty.',
     risk: 'Enemy removal simply aims at the Clerk first.',
   }),
-  artifact('Stair of Ages', 3, 'Use (1): Sacrifice a creature. Summon a creature that costs exactly 1 more from your deck.', {
-    active: { label: 'Climb', cost: 1, do: [
+  artifact('Stair of Ages', 3, 'Use (0): Sacrifice a creature. Summon a creature that costs exactly 1 more from your deck.', {
+    active: { label: 'Climb', cost: 0, do: [
       choose(mine(), 'fodder', 'Sacrifice which creature?'), run((g, c) => { c.vars.n = c.t[0] ? g.i(c.t[0]).def.cost + 1 : -1; }), sac('t'),
       choose(q('deck', 'me', { type: 'creature', cost: (_, c) => c.vars.n }), 'best', 'Summon which creature?'), put('t'),
     ] },

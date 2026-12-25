@@ -37,7 +37,7 @@ export const dragon = pack('dragon', [
     use: 'Replaces every card you spend on evolving. Pairs with Elder Grove Stag and cheap tokens.',
     risk: 'Does nothing the turn it lands unless you hold another Evolve.',
   }),
-  creature('Hoardfire Drake', 4, 3, 4, 'Dragon', 'Arrival: Deal 1 damage to an enemy creature for each Dragon you control.', {
+  creature('Hoardfire Drake', 4, 3, 3, 'Dragon', 'Arrival: Deal 1 damage to an enemy creature for each Dragon you control.', {
     play: [choose(foes(), 'harm', 'Scorch which creature?'), dmg(count(mine({ tribe: 'Dragon' })), 't')],
     roles: ['removal'],
     use: 'Counts itself, Whelp tokens and anything that is part Dragon. Arrival also works when something evolves into it.',
@@ -55,7 +55,7 @@ export const dragon = pack('dragon', [
     use: 'Mill it, discard it or evolve past it: the next Evolve brings it home. An ideal sacrifice that keeps coming back.',
     risk: 'You still pay 5 every time.',
   }),
-  artifact('Ember Reliquary', 3, 'After you play a creature that costs 5 or more, store 2 energy for next turn.', {
+  artifact('Ember Reliquary', 2, 'After you play a creature that costs 5 or more, store 2 energy for next turn.', {
     triggers: [{ on: 'play', is: { type: 'creature', minCost: 5 }, do: [store(2)] }],
     aiValue: 2, roles: ['ramp'], also: ['artifact', 'undead', 'ritual'],
     use: 'Looks at printed cost, so discounted giants still pay out. Chains one big turn into the next.',

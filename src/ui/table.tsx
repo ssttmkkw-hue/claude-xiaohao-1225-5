@@ -161,7 +161,7 @@ export function Table({ m, seat = 0, open = false, tools, coach, thinking }: Tab
       for (const r of g.boltTargets(sel)) targets.add(r);
     } else if (onBoard) {
       if (!swap && g.canAttack(sel)) for (const r of g.attackTargets(sel)) targets.add(r);
-      if (!g.players[me].moved) g.players[me].slots.forEach((r, k) => k !== x.slot && (!r || swap) && slots.add(k));
+      if (g.movesLeft(me) > 0) g.players[me].slots.forEach((r, k) => k !== x.slot && (!r || swap) && slots.add(k));
     }
   }
   const visible = (r: Ref) => isHero(r) || ['board', 'support', 'field'].includes(g.i(r).zone);
@@ -396,7 +396,7 @@ export function Table({ m, seat = 0, open = false, tools, coach, thinking }: Tab
       <div class="inspect-buttons">
         {fromHand && <button class="primary" disabled={!!why} onClick={() => act({ t: 'play', i: sel })}>{x.def.type === 'trap' ? 'Set face-down' : 'Play'} ({g.cost(sel)})</button>}
         {ab && ['board', 'support'].includes(x.zone) && x.ctrl === me && <button class="primary" disabled={!g.canUse(sel)} onClick={() => act({ t: 'use', i: sel })}>{ab.label} ({ab.cost})</button>}
-        {onBoard && !g.players[me].moved && <button class={swap ? 'chosen' : ''} onClick={() => setSwap(!swap)}>Move</button>}
+        {onBoard && g.movesLeft(me) > 0 && <button class={swap ? 'chosen' : ''} onClick={() => setSwap(!swap)}>Move</button>}
       </div>
     );
   }

@@ -26,7 +26,7 @@ function applyStep(g: Game, a: Step) {
     case 'refill': g.players[g.active].energy = g.players[g.active].maxEnergy = RULES.maxEnergy; break;
     case 'drawOne': g.draw(g.active, 1); g.settle(); break;
     case 'wake':
-      g.players[g.active].moved = false;
+      g.players[g.active].moved = 0;
       for (const r of [...g.creatures(g.active), ...g.artifacts(g.active)]) Object.assign(g.i(r), { since: 0, attacks: 0, frozen: 0, usedActive: false });
       break;
     default: g.apply(a);

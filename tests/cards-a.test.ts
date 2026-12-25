@@ -188,6 +188,9 @@ t('river-of-return', () => {
   play(g, 'reset-the-table');
   expect(ids(g, 0, 'hand')).toEqual(['pack-howler']);
   expect(ids(g, 1, 'hand')).toEqual(['thornback-boar']);
+  const h = duel({ hand: ['river-of-return'], gy: ['molt', 'worldscar-dragon', 'pack-howler'] });
+  play(h, 'river-of-return', ['worldscar-dragon']);
+  expect(ids(h, 0, 'hand')).toEqual(['worldscar-dragon']);
 });
 t('second-dawn', () => {
   const g = duel({ hand: ['reset-the-table', 'second-dawn'], board: ['pack-howler', 'thornback-boar'], gy: ['worldscar-dragon'] }, { board: ['mouse'] });
@@ -335,7 +338,7 @@ t('rune-recall', () => {
 t('adept-of-the-second-verse', () => {
   const g = duel({ hand: ['ember', 'ember', 'ember'], board: ['adept-of-the-second-verse'] });
   for (let k = 0; k < 3; k++) play(g, 'ember', [EN]);
-  expect(stats(g, find(g, 'adept-of-the-second-verse', 0))).toBe('4/3');
+  expect(stats(g, find(g, 'adept-of-the-second-verse', 0))).toBe('3/3');
 });
 t('kindlestorm-magus', () => {
   const g = duel({ hand: ['ember', 'spare-part'], board: ['kindlestorm-magus'] });
@@ -503,10 +506,10 @@ t('counterscript', () => {
   expect(g.players[0].energy).toBe(6);
 });
 t('mirrored-ward', () => {
-  const g = duel({ board: ['hoardfire-drake', 'ashen-matriarch', '', 'mouse'] }, { support: ['mirrored-ward'] });
-  g.apply({ t: 'attack', i: find(g, 'hoardfire-drake', 0), tgt: EN });
+  const g = duel({ board: ['ashen-matriarch', 'alpha-tusker', '', 'mouse'] }, { support: ['mirrored-ward'] });
+  g.apply({ t: 'attack', i: find(g, 'ashen-matriarch', 0), tgt: EN });
   expect(hp(g)[1]).toBe(25);
-  expect(g.creatures(0).map((r) => g.hp(r))).toEqual([1, 3, 1]);
+  expect(g.creatures(0).map((r) => g.hp(r))).toEqual([3, 1, 1]);
 });
 t('border-patrol', () => {
   const g = duel({ hand: ['shallow-grave', 'pack-howler'], gy: ['thornback-boar'] }, { support: ['border-patrol'] });

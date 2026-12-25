@@ -130,10 +130,10 @@ t('crimson-tithe', () => {
 t('scarred-zealot', () => {
   const g = duel({ hand: ['blood-price', 'crimson-tithe'], board: ['scarred-zealot'] }, { board: ['pack-howler'] });
   play(g, 'blood-price'); play(g, 'crimson-tithe');
-  expect(stats(g, g.creatures(0)[0])).toBe('4/5');
+  expect(stats(g, g.creatures(0)[0])).toBe('4/4');
   end(g);
   g.apply({ t: 'attack', i: g.creatures(1)[0], tgt: ME });
-  expect(stats(g, g.creatures(0)[0])).toBe('4/5');
+  expect(stats(g, g.creatures(0)[0])).toBe('4/4');
 });
 t('sanguine-duelist', () => {
   const g = duel({ hand: ['sanguine-duelist', 'crimson-tithe'] });
@@ -164,8 +164,8 @@ t('abyssal-broker', () => {
   expect([hp(g)[0], g.players[0].energy]).toEqual([17, 3]);
 });
 t('debt-collector', () => {
-  const g = duel({ hp: 9, board: ['debt-collector'] });
-  expect(stats(g, g.creatures(0)[0])).toBe('7/7');
+  const g = duel({ hp: 10, board: ['debt-collector'] });
+  expect(stats(g, g.creatures(0)[0])).toBe('6/6');
 });
 t('phlebotomist', () => {
   const g = duel({ board: ['phlebotomist'] });
@@ -217,7 +217,7 @@ t('afterimage', () => {
   play(g, 'spare-part');
   play(g, 'afterimage');
   const copy = g.creatures(0)[1];
-  expect([stats(g, copy), g.canAttack(copy), g.has(copy, KW.fleeting)]).toEqual(['4/5', true, true]);
+  expect([stats(g, copy), g.canAttack(copy), g.has(copy, KW.fleeting)]).toEqual(['4/4', true, true]);
   expect(stats(g, g.creatures(1)[0])).toBe('7/5');
   end(g);
   expect(g.creatures(0).length).toBe(1);
@@ -361,7 +361,7 @@ t('resonance-chamber', () => {
 t('wake-the-workshop', () => {
   const g = duel({ hand: ['wake-the-workshop'], support: ['resonance-chamber', 'clay-kiln', 'censer-of-quiet'] });
   play(g, 'wake-the-workshop');
-  expect(g.creatures(0).map((r) => stats(g, r))).toEqual(['4/4', '3/3', '1/1']);
+  expect(g.creatures(0).map((r) => stats(g, r))).toEqual(['4/4', '2/2', '1/1']);
   expect(g.players[0].support.length).toBe(3);
 });
 t('relic-golem', () => {
@@ -415,7 +415,7 @@ t('warranty-clerk', () => {
 t('stair-of-ages', () => {
   const g = duel({ board: ['pack-howler'], support: ['stair-of-ages'], deck: ['thornback-boar', 'verdict', 'alpha-tusker'] });
   use(g, 'stair-of-ages');
-  expect([ids(g, 0), g.players[0].energy]).toEqual([['thornback-boar'], 9]);
+  expect([ids(g, 0), g.players[0].energy]).toEqual([['thornback-boar'], 10]);
 });
 t('slingshot-tower', () => {
   const g = duel({ board: ['worldscar-dragon'], support: ['slingshot-tower'] });
@@ -671,6 +671,38 @@ t('the-overdue-library', () => {
   const g = duel({ hand: ['recurring-dream'], board: ['pack-howler'], support: ['the-overdue-library'], deck: Array(9).fill('pack-howler') });
   play(g, 'recurring-dream');
   expect(g.players[0].hand.map((r) => g.cost(r)).sort()).toEqual([1, 1, 2]);
+  const h = duel({ hand: ['the-overdue-library', 'molt', 'worldscar-dragon', 'skybreak'], deck: Array(20).fill('pack-howler') });
+  play(h, 'the-overdue-library', ['worldscar-dragon', 'skybreak']);
+  expect(h.players[0].hand.length).toBe(3);
+  expect(h.players[0].deck.length).toBe(20);
+});
+t('maestro-of-small-steps', () => {
+  const g = duel({ board: ['maestro-of-small-steps', 'mouse', '', '', 'pack-howler'] });
+  const [maestro, mouse, howler] = [find(g, 'maestro-of-small-steps', 0), find(g, 'mouse', 0), find(g, 'pack-howler', 0)];
+  g.apply({ t: 'move', i: mouse, slot: 4 });
+  expect([stats(g, mouse), stats(g, howler), g.i(howler).slot]).toEqual(['2/2', '3/3', 1]);
+  g.apply({ t: 'move', i: maestro, slot: 5 });
+  expect(stats(g, maestro)).toBe('4/5');
+  expect(g.legal().some((a) => a.t === 'move')).toBe(false);
+});
+t('about-face', () => {
+  const g = duel({ hand: ['about-face'] }, { board: ['old-gatekeeper', '', '', 'kindlestorm-magus', 'mouse'] });
+  play(g, 'about-face');
+  expect(g.creatures(1).map((r) => [g.i(r).def.id, g.i(r).slot])).toEqual([['kindlestorm-magus', 0], ['mouse', 1], ['old-gatekeeper', 3]]);
+});
+t('the-overflowing-cup', () => {
+  const g = duel({ hp: 24, hand: ['travelling-apothecary', 'travelling-apothecary'], support: ['the-overflowing-cup'] });
+  play(g, 'travelling-apothecary', [ME]);
+  expect([hp(g)[0], g.i(g.players[0].support[0]).counters]).toEqual([25, 3]);
+  play(g, 'travelling-apothecary', [ME]);
+  use(g, 'the-overflowing-cup', [EN]);
+  expect([hp(g)[1], g.i(g.players[0].support[0]).counters]).toEqual([18, 0]);
+});
+t('judge-of-small-errors', () => {
+  const g = duel({ board: ['judge-of-small-errors'], support: ['snarewire'] }, { board: ['mouse'] });
+  end(g);
+  g.apply({ t: 'attack', i: g.creatures(1)[0], tgt: ME });
+  expect(hp(g)).toEqual([25, 22]);
 });
 t('vacant-crown', () => {
   const g = duel({ hand: ['ember'], board: ['mouse'], support: ['vacant-crown'] });

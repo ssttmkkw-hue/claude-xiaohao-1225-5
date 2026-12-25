@@ -1,5 +1,5 @@
 import {
-  artifact, aura, banish, choose, costs, count, creature, destroy, dmg, draw, endTurn, field, foes, freeze, iff, kw, negate, pack, q, run,
+  artifact, aura, banish, choose, costs, count, creature, destroy, dmg, draw, endTurn, field, foes, freeze, iff, kw, lose, negate, pack, q, run,
   setTrap, spell, toHand, token, trap, win,
 } from './dsl';
 import { isHero } from '../engine/types';
@@ -65,6 +65,12 @@ export const traps = pack('trap', [
     roles: ['defense', 'buff'],
     use: 'Holds the Frontline while your Traps do the work.',
     risk: 'Mostly a wall.',
+  }),
+  creature('Judge of Small Errors', 3, 2, 4, 'Warden', 'Whenever one of your Traps springs, your opponent loses 3 health.', {
+    triggers: [{ on: 'trapSprung', do: [lose(3, 'opp')] }],
+    aiValue: 2, roles: ['burn', 'build-around', 'finisher'], also: ['blood'],
+    use: 'Gives a patient deck a way to end the game. Even a one-energy Trap is now a threat.',
+    risk: 'A careful opponent removes the Judge first and triggers the Traps afterwards.',
   }),
   artifact("Trapsmith's Ledger", 2, 'Whenever one of your Traps springs, draw a card and heal 2 health.', {
     triggers: [{ on: 'trapSprung', do: [draw(1), { op: 'heal', n: 2, to: q('hero', 'me') }] }],

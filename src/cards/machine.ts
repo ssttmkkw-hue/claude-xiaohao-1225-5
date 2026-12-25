@@ -52,10 +52,10 @@ export const machine = pack('machine', [
     use: 'Used Bolt-Ons, spent Hoards and fallen frames all come back.',
     risk: 'Just a 3/2 if played on curve.',
   }),
-  creature('Colossus Frame', 6, 4, 6, 'Machine', 'Guard. Arrival: Banish up to 3 Bolt-Ons from your graveyard and attach them to this.', {
+  creature('Colossus Frame', 6, 4, 6, 'Machine', 'Guard. Arrival: Banish up to 2 Bolt-Ons from your graveyard and attach them to this.', {
     kw: kw('guard'),
     play: [
-      choose(q('gy', 'me', { kw: 'bolton' }), 'best', 'Attach up to 3 Bolt-Ons', { n: 3, opt: true }),
+      choose(q('gy', 'me', { kw: 'bolton' }), 'best', 'Attach up to 2 Bolt-Ons', { n: 2, opt: true }),
       banish('t'), run((g, c) => { for (const r of c.t) if (g.i(c.src).zone === 'board') g.attach(c.src, g.i(r).def); }),
     ],
     roles: ['finisher', 'build-around'], also: ['undead'],

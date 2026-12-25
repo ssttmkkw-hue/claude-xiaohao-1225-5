@@ -4,7 +4,7 @@ import {
 
 /** Surge is on once you have cast another spell this turn. Small spells matter because of when, not what. */
 export const spells = pack('spell', [
-  creature('Spark Scribe', 1, 1, 2, 'Mage', 'Arrival: Add an Ember to your hand. (0: Deal 1 damage.)', {
+  creature('Spark Scribe', 1, 1, 1, 'Mage', 'Arrival: Add an Ember to your hand. (0: Deal 1 damage.)', {
     play: [create('ember')],
     roles: ['starter', 'extender'], also: ['chaos', 'dragon'],
     use: 'The Ember is a free spell to switch Surge on whenever you need it.',
@@ -34,13 +34,13 @@ export const spells = pack('spell', [
     use: 'Doubles the chain. Milled spells are fair game, and each one leaving the graveyard is a trigger.',
     risk: 'Needs a stocked graveyard.',
   }),
-  creature('Adept of the Second Verse', 2, 2, 2, 'Mage', 'After you cast your second spell in a turn, gain +2/+1.', {
-    triggers: [{ on: 'spell', max: 1, cond: (_, c) => c.ev!.n === 2, do: [buff('self', 2, 1)] }],
+  creature('Adept of the Second Verse', 2, 2, 2, 'Mage', 'After you cast your second spell in a turn, gain +1/+1.', {
+    triggers: [{ on: 'spell', max: 1, cond: (_, c) => c.ev!.n === 2, do: [buff('self', 1, 1)] }],
     aiValue: 1, roles: ['starter', 'buff'],
     use: 'Grows every turn you manage two spells. Demands an answer early.',
     risk: 'Runs your hand dry.',
   }),
-  creature('Kindlestorm Magus', 3, 2, 3, 'Mage', 'After you cast a spell, deal 1 damage to a random enemy.', {
+  creature('Kindlestorm Magus', 3, 2, 2, 'Mage', 'After you cast a spell, deal 1 damage to a random enemy.', {
     triggers: [{ on: 'spell', do: [dmg(1, enemies, true)] }],
     aiValue: 2.5, roles: ['build-around', 'burn', 'removal'], also: ['machine', 'chaos'],
     use: 'Every free spell becomes damage: Embers, Spare Parts, Borrowed Sparks.',

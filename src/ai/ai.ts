@@ -31,6 +31,8 @@ interface Node {
   /** Fingerprint of the position before each action of the path. */
   marks: number[];
   score: number;
+  /** Score plus what the rest of the turn still promises. Only used to decide which lines to look at further. */
+  rank?: number;
 }
 
 /**
@@ -70,7 +72,7 @@ export function fingerprint(g: Game, me: PlayerId): number {
   };
   for (const p of [0, 1] as PlayerId[]) {
     const pl = g.players[p];
-    add(pl.hp); add(pl.energy); add(pl.stored); add(pl.hand.length); add(pl.deck.length); add(pl.gy.length); add(pl.spells); add(pl.cards); add(pl.moved ? 1 : 0);
+    add(pl.hp); add(pl.energy); add(pl.stored); add(pl.hand.length); add(pl.deck.length); add(pl.gy.length); add(pl.spells); add(pl.cards); add(pl.moved);
     for (const r of pl.slots) {
       if (!r) {
         add(0);
@@ -140,6 +142,21 @@ export class AI {
     return { t: 'mulligan', ids: out };
   }
 
+  /** Rough worth of the cards that could still be cast with the energy left. Rewards ramp, discounts and refunds. */
+  private promise(g: Game): number {
+    const pl = g.players[this.me];
+    if (g.winner !== null || g.active !== this.me || !this.w.plan) return 0;
+    let left = pl.energy;
+    let sum = 0;
+    const list = pl.hand.map((r) => [g.cost(r), Math.max(1, g.i(r).isToken ? 1 : g.i(r).def.cost)]).sort((a, b) => b[1] - b[0] - (a[1] - a[0]) || b[1] - a[1]);
+    for (const [cost, worth] of list) {
+      if (cost > left) continue;
+      left -= cost;
+      sum += worth;
+    }
+    return sum * this.w.plan;
+  }
+
   private score(g: Game): number {
     return evaluate(g, this.me, this.w, this.prof!);
   }
@@ -160,6 +177,7 @@ export class AI {
   private resolve(n: Node, tune: Tuning, limit: number, out: Node[]) {
     if (!n.g.pending || n.g.winner !== null) {
       n.score = this.score(n.g);
+      n.rank = n.score + this.promise(n.g);
       out.push(n);
       return;
     }
@@ -169,7 +187,7 @@ export class AI {
       const h = n.g.clone().apply(a);
       this.resolve({ g: h, path: [...n.path, a], marks: [...n.marks, mark], score: 0 }, tune, Math.max(2, limit - 3), local);
     }
-    local.sort((a, b) => b.score - a.score);
+    local.sort((a, b) => b.rank! - a.rank!);
     out.push(...local.slice(0, tune.width > 2 ? 2 : 1));
   }
 
@@ -248,7 +266,7 @@ export class AI {
           kids.push(c);
         }
       }
-      kids.sort((a, b) => b.score - a.score);
+      kids.sort((a, b) => b.rank! - a.rank!);
       beam = this.diverse(kids, tune.width);
       all.push(...beam);
     }

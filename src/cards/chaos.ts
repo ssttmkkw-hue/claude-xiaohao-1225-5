@@ -18,6 +18,14 @@ const randomCreature = (g: Game, cost: number): string => {
 };
 const shifted = (delta: number) => (g: Game, _c: unknown, i: Ref) => randomCreature(g, Math.max(1, g.i(i).def.cost + delta));
 
+const shakeTheHat = [run((g, c) => {
+  const hand = g.players[c.p].hand.slice().sort((a, b) => g.cost(b) - g.cost(a));
+  if (hand.length) {
+    c.t = [hand[0]];
+    c.vars.n = g.int(g.cost(hand[0]) + 1);
+  }
+}), iff((_, c) => c.t.length > 0, [setCost('t', (_, c) => c.vars.n)])];
+
 /** Dice are fun when you can lean on them: every roll here can be weighted, repeated or profited from. */
 export const chaos = pack('chaos', [
   creature('Gremlin Bookmaker', 1, 1, 2, 'Fey', 'Arrival: Roll a die. On 4 or more, draw a card.', {
@@ -82,14 +90,8 @@ export const chaos = pack('chaos', [
     use: 'A new hand and a stocked graveyard in one card. Echo cards don\'t mind being discarded.',
     risk: 'You may throw away exactly what you needed.',
   }),
-  artifact('Topsy-Turvy Hat', 3, 'Start of your turn: The most expensive card in your hand gets a random cost from 0 to its cost.', {
-    triggers: [{ on: 'turnStart', do: [run((g, c) => {
-      const hand = g.players[c.p].hand.slice().sort((a, b) => g.cost(b) - g.cost(a));
-      if (hand.length) {
-        c.t = [hand[0]];
-        c.vars.n = g.int(g.cost(hand[0]) + 1);
-      }
-    }), iff((_, c) => c.t.length > 0, [setCost('t', (_, c) => c.vars.n)])] }],
+  artifact('Topsy-Turvy Hat', 3, 'Arrival and start of your turn: The most expensive card in your hand gets a random cost from 0 to its cost.', {
+    play: shakeTheHat, triggers: [{ on: 'turnStart', do: shakeTheHat }],
     aiValue: 2.5, roles: ['cost control', 'build-around'], also: ['artifact', 'dragon', 'ritual'],
     use: 'Fill your deck with absurdly expensive cards and let the hat sort it out.',
     risk: 'Sometimes it rolls exactly the printed cost.',

@@ -50,7 +50,7 @@ export type EvType =
   | 'turnStart' | 'turnEnd' | 'play' | 'spell' | 'spellDeclare' | 'summon' | 'death' | 'sacrifice'
   | 'attack' | 'damaged' | 'heroDamaged' | 'loseHp' | 'heal' | 'discard' | 'draw' | 'toGy' | 'leaveGy'
   | 'shuffle' | 'evolve' | 'transform' | 'fieldChange' | 'trapSprung' | 'energy' | 'bolt' | 'create'
-  | 'activate' | 'roll' | 'freeze' | 'leaveBoard';
+  | 'activate' | 'roll' | 'freeze' | 'leaveBoard' | 'move' | 'overheal';
 
 export interface Ev {
   type: EvType;
@@ -188,7 +188,7 @@ export interface Ability {
 
 export type Flag =
   | 'doubleArrival' | 'doubleLastBreath' | 'doubleRelics' | 'alwaysSurge' | 'luckyRolls' | 'keepFleeting'
-  | 'healthForFirst' | 'gyCreatures' | 'emptyDeckWins' | 'allReach' | 'twilight' | 'smallBlades' | 'evolveInherit' | 'secondHeart';
+  | 'healthForFirst' | 'gyCreatures' | 'emptyDeckWins' | 'allReach' | 'twilight' | 'smallBlades' | 'evolveInherit' | 'secondHeart' | 'secondMove';
 
 export type Static =
   | { k: 'aura'; who: Who; is?: Filter; scope?: 'self' | 'behind' | 'ahead'; atk?: Num; hp?: Num; kw?: number; cond?: Cond }
@@ -306,7 +306,8 @@ export interface Player {
   slots: Ref[];
   support: Ref[];
   fatigue: number;
-  moved: boolean;
+  /** Free moves already used this turn. */
+  moved: number;
   usedGyCreature: boolean;
   usedHealth: boolean;
   nextCreatureDiscount: number;

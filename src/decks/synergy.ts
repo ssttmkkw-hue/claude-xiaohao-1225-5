@@ -53,7 +53,7 @@ export const LINKS: Link[] = [
     wants: says(/lost health|lose health on|missing|Swap health|time you lose/), why: 'The health {a} costs you is exactly what {b} wants.' },
   { key: 'healing', label: 'Healing', weight: 1,
     gives: (d) => /[Hh]eals? \d|gain 1 health/.test(d.text) || (d.kw & KW.drain) !== 0,
-    wants: (d) => /creatures heal/.test(d.text) || /^(You )?[Ll]ose [23] health|costs health/.test(d.text) || d.id === 'phlebotomist', why: '{a} heals, which keeps {b} going.' },
+    wants: (d) => /creatures heal|[Hh]ealing beyond/.test(d.text) || /^(You )?[Ll]ose [23] health|costs health/.test(d.text) || d.id === 'phlebotomist', why: '{a} heals, which keeps {b} going.' },
   { key: 'artifacts', label: 'Artifacts', weight: 1.4,
     gives: (d) => d.type === 'artifact',
     wants: says(/Artifacts? you control|play an Artifact|other Artifacts|your Artifacts|Sacrifice an Artifact|creature or Artifact|another Artifact in play|Machine or Artifact|more Artifacts|Artifact that costs/), why: '{b} counts, finds or reuses Artifacts such as {a}.' },
@@ -92,7 +92,7 @@ export const LINKS: Link[] = [
   { key: 'fleeting', label: 'Fleeting creatures', weight: 2,
     gives: says(/Fleeting copy/), wants: says(/lose Fleeting/), why: '{b} makes the copy from {a} permanent.' },
   { key: 'turnstart', label: 'Start-of-turn engines', weight: 1.5,
-    gives: says(/Start of your turn/), wants: says(/start-of-turn abilities|abilities of your other Artifacts/), why: '{b} runs {a} twice as often.' },
+    gives: says(/[Ss]tart of your turn/), wants: says(/start-of-turn abilities|abilities of your other Artifacts/), why: '{b} runs {a} twice as often.' },
   { key: 'attack', label: 'More Attack', weight: 1,
     gives: says(/\+\d Attack (this|and Reach)|has \+2\/\+1|creatures have \+2/), wants: (d) => (d.kw & (KW.overrun | KW.drain | KW.reach)) !== 0 || /Twinstrike|6 or more Attack|equal to its Attack/.test(d.text), why: '{a} adds Attack that {b} turns into something better.' },
   { key: 'variety', label: 'Different creature types', weight: 1.3,
@@ -115,6 +115,10 @@ export const LINKS: Link[] = [
     gives: (d) => d.cost <= 1 && d.type !== 'trap', wants: says(/play another card|first card each player plays|play an? (card|Artifact), (roll|draw)/), why: '{a} is cheap enough to play alongside everything else, which {b} rewards.' },
   { key: 'stolen', label: 'Cards from their deck', weight: 1,
     gives: says(/opponent's (deck|hand)|a copy to your hand|whole collection/), wants: says(/cost health|hand gets a random cost|shuffled into your deck|shuffle a card from your hand/), why: '{a} brings in cards your deck was never built for, and {b} makes them usable.' },
+  { key: 'moving', label: 'Moving around', weight: 1.4,
+    gives: says(/move twice/), wants: says(/in front of this|behind this|Frontline: has|Backline creatures/), why: '{a} puts everyone where {b} needs them.' },
+  { key: 'exposed', label: 'Exposing the Backline', weight: 1.3,
+    gives: says(/opponent's Frontline with/), wants: says(/enemy Frontline|all Frontline|Frontline creatures have/), why: '{a} drags the right creatures into the Frontline before {b} hits it.' },
   ...TRIBES.map(tribeLink),
 ];
 
