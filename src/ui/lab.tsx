@@ -153,7 +153,7 @@ function Setup({ onStart }: { onStart: () => void }) {
             {(Object.keys(DIFFICULTIES) as Difficulty[]).map((k) => <option key={k} value={k}>plays: {DIFFICULTIES[k].name}</option>)}
           </select>
         </label>
-        <label class="field" for="lab-seed"><span>Luck number</span><input id="lab-seed" type="number" min={1} value={d.seed} onChange={(e) => put({ seed: clamp(+e.currentTarget.value, 1, 1e9, 1) })} /><small>Same number, same dice.</small></label>
+        <label class="field" for="lab-seed"><span>Luck number (same number, same dice)</span><input id="lab-seed" type="number" min={1} value={d.seed} onChange={(e) => put({ seed: clamp(+e.currentTarget.value, 1, 1e9, 1) })} /></label>
         <div class="field"><span>Field</span>
           {d.s.field ? <button class="chip" onClick={() => put({ s: { ...draft.s, field: undefined } })}><span>{card(d.s.field).name}</span> <b>×</b></button> : <button class="chip empty" onClick={() => setPick({ side: 'me', zone: 'field' })}>+ Field</button>}
         </div>

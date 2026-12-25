@@ -4,6 +4,7 @@ import { RULES, other } from '../engine/game';
 import { card } from '../engine/registry';
 import { KW, heroRef, isHero, type Action, type LogEntry, type PlayerId, type Ref } from '../engine/types';
 import { CardText, Face, Glossary, Glyph, abilityText, status, typeLine } from './card';
+import { speak } from './grammar';
 import type { Match } from './match';
 import { FAMILY, TYPES } from './theme';
 
@@ -469,7 +470,7 @@ function Log({ m, me, full, onPeek }: { m: Match; me: PlayerId | null; full?: bo
       </div>
       <div class="log-list" ref={box}>
         {shown.map((e: LogEntry, k) => (
-          <p key={list.length - shown.length + k} class={`l-${e.kind}`} onPointerEnter={() => e.src && e.src > 0 && canName(m, e, me) && onPeek(e.src)}>{e.text}</p>
+          <p key={list.length - shown.length + k} class={`l-${e.kind}`} onPointerEnter={() => e.src && e.src > 0 && canName(m, e, me) && onPeek(e.src)}>{speak(e.text, m.g.names)}</p>
         ))}
       </div>
     </div>

@@ -95,7 +95,10 @@ export function Glossary({ d, kws = d.kw }: { d: CardDef; kws?: number }) {
   const words = keywordList(kws).map((k) => [KEYWORDS[k].name, KEYWORDS[k].text] as [string, string]);
   for (const [t, text] of TERMS) {
     const stem = t.replace(/ N$/, '');
-    if (new RegExp(`\\b${stem}`).test(d.text) || (t === 'Trap' && d.type === 'trap')) words.push([t, text]);
+    if (!new RegExp(`\\b${stem}`).test(d.text) && !(t === 'Trap' && d.type === 'trap')) continue;
+    // "Evolve N" is explained with the number printed on this very card.
+    const n = t.endsWith(' N') ? d.text.match(new RegExp(`\\b${stem} (\\d)`))?.[1] : undefined;
+    words.push(n ? [t.replace(/N$/, n), text.replace(/\bN\b/g, n)] : [t, text]);
   }
   for (const k of Object.values(KEYWORDS)) if (new RegExp(`\\b${k.name}\\b`).test(d.text) && !words.some(([n]) => n === k.name)) words.push([k.name, k.text]);
   if (!words.length) return null;
