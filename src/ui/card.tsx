@@ -26,7 +26,7 @@ export const Art = memo(({ d }: { d: CardDef }) => {
   const r = 22 + bit(5, 26);
   const turn = bit(9, 50) - 25;
   const kind = bit(14, 5);
-  const gx = 108 + bit(3, 44);
+  const gx = 88 + bit(3, 40);
   return (
     <svg class="art" viewBox="0 0 200 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g fill="#fff">
@@ -36,7 +36,7 @@ export const Art = memo(({ d }: { d: CardDef }) => {
         {kind === 3 && <path d={`M0 ${40 + bit(6, 12)}C40 ${10 + bit(8, 20)} 80 70 130 ${26 + bit(4, 14)}S190 20 200 30V64H0Z`} fill-opacity={0.17} />}
         {kind === 4 && [0, 1, 2, 3, 4, 5].map((k) => <circle key={k} cx={12 + ((h >>> k) % 11) * 11} cy={8 + ((h >>> (k + 6)) % 7) * 8} r={3 + ((h >>> (k + 3)) % 8)} fill-opacity={0.16} />)}
       </g>
-      <g transform={`translate(${gx} ${-12 + bit(11, 10)}) rotate(${turn / 2} 36 36) scale(${3 + bit(12, 8) / 10})`} fill="#fff" fill-opacity="0.92">
+      <g transform={`translate(${gx} ${-4 + bit(11, 6)}) rotate(${turn / 2} 32 32) scale(${2.6 + bit(12, 5) / 10})`} fill="#fff" fill-opacity="0.92">
         <path d={FAMILY[d.arch].glyph} fill-rule="evenodd" />
       </g>
     </svg>
@@ -51,6 +51,10 @@ const BOLD = new RegExp(`(${[
 export function CardText({ text }: { text: string }) {
   return <>{text.split(BOLD).map((s, k) => (k % 2 ? <b key={k}>{s}</b> : s))}</>;
 }
+
+const KEYWORD_LIST = new RegExp(`^(?:(?:${Object.values(KEYWORDS).map((k) => k.name).join('|')})(?:, |\\. ?|$))+`, 'i');
+/** Card text without the leading keywords, which the table already lists. */
+export const abilityText = (d: CardDef) => d.text.replace(KEYWORD_LIST, '');
 
 export const typeLine = (d: CardDef) =>
   d.type === 'creature' ? (d.tribes.length > 3 ? 'Every type' : d.tribes.join(' ')) : `${TYPES[d.type].name}${d.sub ? `, ${d.sub}` : ''}`;

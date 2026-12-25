@@ -4,7 +4,7 @@ import type { MatchResult } from './match';
 export interface CardTally {
   /** Games in which the card was drawn, milled or otherwise reached. */
   seen: number;
-  /** Games in which it was played at least once, and how many of those were won. */
+  /** Games in which it was played or entered play at least once, and how many of those were won. */
   used: number;
   won: number;
   plays: number;
@@ -51,10 +51,10 @@ export function record(t: Tally, r: MatchResult, seat: PlayerId): Tally {
   if (won) t.reasons[r.reason] = (t.reasons[r.reason] ?? 0) + 1;
   const at = (id: string) => (t.cards[id] ??= blank());
   for (const id of Object.keys(r.seen[seat])) at(id).seen++;
-  for (const [id, n] of Object.entries(r.played[seat])) {
+  for (const [id, n] of Object.entries(r.played[seat])) at(id).plays += n;
+  for (const id of Object.keys(r.used[seat])) {
     const c = at(id);
     c.used++;
-    c.plays += n;
     if (won) c.won++;
   }
   for (const [id, n] of Object.entries(r.stranded[seat])) at(id).stranded += n;

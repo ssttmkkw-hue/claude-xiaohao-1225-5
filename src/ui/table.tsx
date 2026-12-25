@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { RULES, other } from '../engine/game';
 import { card } from '../engine/registry';
 import { KW, heroRef, isHero, type Action, type LogEntry, type PlayerId, type Ref } from '../engine/types';
-import { CardText, Face, Glossary, Glyph, status, typeLine } from './card';
+import { CardText, Face, Glossary, Glyph, abilityText, status, typeLine } from './card';
 import type { Match } from './match';
 import { FAMILY, TYPES } from './theme';
 
@@ -68,7 +68,8 @@ function Tile({ m, r, cls, onTap, onPeek, down }: { m: Match; r: Ref; cls: strin
       aria-label={`${d.name}, ${atk} attack, ${hp} health${words.length ? `, ${words.join(', ')}` : ''}`}
     >
       <span class="tile-name">{d.name}</span>
-      <span class="tile-words">{words.join(' · ')}</span>
+      {words.length > 0 && <span class="tile-words">{words.join(' · ')}</span>}
+      {!x.silenced && <span class="tile-text"><CardText text={abilityText(d)} /></span>}
       <span class="tile-glyph"><Glyph arch={d.arch} size={44} /></span>
       <span class={`atk ${atk > d.atk ? 'up' : atk < d.atk ? 'low' : ''}`}>{atk}</span>
       <span class={`hp ${hp < max ? 'low' : max > d.hp ? 'up' : ''}`}>{hp}</span>
@@ -238,7 +239,7 @@ export function Table({ m, seat = 0, open = false, tools, coach, thinking }: Tab
       <div class={`hero ${p === g.active && g.winner === null ? 'active' : ''}`}>
         <button class={`hero-face ${targets.has(ref) ? `target ${pd ? pd.intent : 'harm'}` : ''} ${m.fx.attack?.includes(ref) ? 'clash' : ''}`} onClick={() => tap(ref)} tabIndex={targets.has(ref) ? 0 : -1}
           aria-label={`${g.names[p]}, ${pl.hp} health`}>
-          <span class="hero-hp">{pl.hp}</span>
+          <span class="hero-hp">{Math.max(0, pl.hp)}</span>
           <span class="hero-name">{g.names[p]}</span>
           {hit !== undefined && <span key={m.fx.key} class={`float ${hit < 0 ? 'hurt' : 'healed'}`}>{hit > 0 ? `+${hit}` : hit}</span>}
         </button>
@@ -365,8 +366,8 @@ export function Table({ m, seat = 0, open = false, tools, coach, thinking }: Tab
           ) : <p class="rail-hint">{secret ? 'A face-down card. It could be any Trap.' : 'Point at any card to read it here.'}</p>}
         </div>
         <Log m={m} me={open ? null : me} onPeek={setPeek} />
+        <button class="log-open" onClick={() => setShowLog(true)}>Battle log</button>
       </aside>
-      <button class="log-open" onClick={() => setShowLog(true)}>Battle log</button>
 
       {m.fx.spot > 0 && <div class="spot" key={m.fx.key} aria-hidden="true"><Face d={g.i(m.fx.spot).def} /></div>}
       {pile && (

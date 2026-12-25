@@ -155,23 +155,26 @@ function Report({ r }: { r: Run }) {
       {idle.length > 0 && (
         <section>
           <h2>Often left unused</h2>
-          <p>{idle.slice(0, 6).map(({ d, c }) => `${d.name} (played in ${pct(c.used, c.seen)} of the duels where it was drawn)`).join(', ')}. Too expensive, too situational, or waiting for a partner that rarely comes.</p>
+          <p>These were in reach but rarely saw play. They may be too expensive, too situational, or waiting for a partner that seldom comes.</p>
+          <div class="split narrow">
+            {idle.slice(0, 6).map(({ d, c }) => <div key={d.id} class="split-row" title={`Used in ${c.used} of ${c.seen} duels`}><span>{d.name}</span><span class="bar"><i style={{ width: pct(c.used, c.seen) }} /></span><b>{pct(c.used, c.seen)}</b></div>)}
+          </div>
         </section>
       )}
       <section>
         <h2>Card by card</h2>
         <div class="chips" role="group" aria-label="Sort by">
-          {([['plays', 'Most played'], ['win', 'Best results'], ['stuck', 'Most stuck']] as const).map(([k, n]) => <button key={k} class={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{n}</button>)}
+          {([['plays', 'Most used'], ['win', 'Best results'], ['stuck', 'Most stuck']] as const).map(([k, n]) => <button key={k} class={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{n}</button>)}
         </div>
         <div class="scroll">
           <table>
-            <thead><tr><th>Card</th><th>Drawn</th><th>Played</th><th>Won</th><th>Stuck</th></tr></thead>
+            <thead><tr><th>Card</th><th>Drawn</th><th>Used</th><th>Won</th><th>Stuck</th></tr></thead>
             <tbody>
               {rows.map(({ d, c }) => <tr key={d.id}><td>{d.name}</td><td>{pct(c.seen, t.games)}</td><td>{pct(c.used, c.seen)}</td><td>{pct(c.won, c.used)}</td><td>{(c.stranded / Math.max(1, c.seen)).toFixed(1)}</td></tr>)}
             </tbody>
           </table>
         </div>
-        <p class="soft">Drawn: share of duels in which it was seen. Played: share of those duels in which it was played. Won: win rate when played, which flatters finishers. Stuck: copies left in hand at the end.</p>
+        <p class="soft">Drawn: share of duels in which it was seen. Used: share of those duels in which it was played or entered play some other way. Won: win rate when used, which flatters finishers. Stuck: copies left in hand at the end.</p>
       </section>
       <div class="chips"><button class="primary" onClick={() => { if (isMine(r.deckId)) set({ current: r.deckId }); go('decks'); }}>Change this deck</button></div>
     </div>
