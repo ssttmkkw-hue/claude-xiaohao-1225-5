@@ -55,7 +55,7 @@ export const PREMADE: Premade[] = [
     2 grave-tender, 2 corpse-cartographer, 2 willing-victim, 2 cull-the-weak, 2 choir-of-open-mouths, 2 rite-of-unmaking`),
   deck('Candlelight Procession', ['ritual', 'beast'], 'graveyard', 'Everyone is invited. Nobody leaves.', `
     2 twofold-acolyte, 3 willing-victim, 3 procession-of-candles, 3 choir-of-open-mouths, 1 butchers-altar, 2 cull-the-weak, 1 high-priestess-ninurai,
-    2 final-sermon, 3 the-black-invocation, 1 azhkar-the-maw-beneath, 1 skitterqueen, 3 burrow-mouse, 2 rite-of-unmaking, 2 banshee-choir, 1 ossuary-titan`),
+    2 final-sermon, 3 the-black-invocation, 1 azhkar-the-maw-beneath, 1 skitterqueen, 3 burrow-mouse, 2 rite-of-unmaking, 1 banshee-choir, 1 twin-toll-bell, 1 ossuary-titan`),
   deck('Thirty Strangers', ['neutral', 'dragon', 'undead', 'machine'], 'resource', 'No card twice. The Singular Sage approves.', `
     1 singular-sage, 1 the-shapeless, 1 motley-captain, 1 muster-the-forgotten, 1 tin-pup, 1 clutch-egg, 1 grave-tender, 1 burrow-mouse, 1 corpse-cartographer, 1 brood-tender,
     1 weathervane-sprite, 1 scarred-zealot, 1 pickpocket-wisp, 1 snare-apprentice, 1 snarewire, 1 night-smuggler, 1 wandering-cartographer, 1 maestro-of-small-steps, 1 thornback-boar, 1 stormcaller,
@@ -76,14 +76,14 @@ export const PREMADE: Premade[] = [
     1 the-complete-catalogue, 3 grave-tender, 3 reckless-gamble, 3 corpse-cartographer, 3 wandering-cartographer, 2 crimson-tithe, 2 restless-bones, 3 open-the-barrow,
     2 siphon-soul, 2 old-gatekeeper, 1 skybreak, 1 elder-grove-stag, 1 avatar-of-four-winds, 1 worldscar-dragon, 1 azhkar-the-maw-beneath, 1 vharoth-the-first-flame`),
   deck('Down by the River', ['undead', 'ritual', 'neutral'], 'graveyard', 'Loses its whole board on purpose, usually more than once.', `
-    3 grave-tender, 3 willing-victim, 3 cull-the-weak, 2 river-of-return, 1 twin-toll-bell, 2 marrow-collector, 3 banshee-choir, 3 nesting-ghoul, 2 carrion-flock,
-    2 choir-of-open-mouths, 1 skitterqueen, 2 ossuary-titan, 1 rite-of-unmaking, 1 reset-the-table, 1 second-dawn`),
+    3 grave-tender, 3 willing-victim, 3 cull-the-weak, 2 river-of-return, 1 reset-the-table, 2 marrow-collector, 3 banshee-choir, 2 nesting-ghoul, 2 carrion-flock,
+    2 choir-of-open-mouths, 1 skitterqueen, 3 ossuary-titan, 2 rite-of-unmaking, 1 second-dawn`),
   deck('Short Swords Only', ['trap', 'beast', 'blood'], 'aggressive', 'Declares large weapons illegal, then arrives with thirty small ones.', `
     2 law-of-small-blades, 2 vacant-crown, 3 vanguard-drummer, 3 eager-imp, 3 burrow-mouse, 3 pack-howler, 2 nullblade-courier, 1 inversion, 3 restless-bones,
     3 thornback-boar, 2 stampede, 2 arc-bolt, 1 maestro-of-small-steps`),
   deck('Second Impressions', ['illusion', 'beast', 'chaos'], 'unpredictable', 'Every entrance deserves an encore. So does every exit.', `
-    1 great-migration, 2 hall-of-mirrors, 1 the-overdue-library, 1 recurring-dream, 2 night-smuggler, 3 burrow-mouse, 3 high-roller, 1 the-mimic-king, 3 elder-grove-stag,
-    1 motley-captain, 2 dicebound-gremlin, 3 hoardfire-drake, 2 pack-howler, 3 pickpocket-wisp, 1 dreamkeeper, 1 afterimage`),
+    1 great-migration, 2 hall-of-mirrors, 1 the-overdue-library, 1 recurring-dream, 3 arc-bolt, 3 burrow-mouse, 3 high-roller, 1 the-mimic-king, 2 elder-grove-stag,
+    1 motley-captain, 2 dicebound-gremlin, 3 hoardfire-drake, 2 pack-howler, 2 pickpocket-wisp, 2 rite-of-unmaking, 1 afterimage`),
   deck('One Reed, Unbent', ['neutral', 'trap', 'weather'], 'defensive', 'A single hero, twenty-seven excuses and a cup that is always too full.', `
     3 the-lone-reed, 1 the-overflowing-cup, 3 siphon-soul, 2 verdict, 2 skybreak, 3 snarewire, 2 pitfall, 1 mirrored-ward, 3 sealed-letter, 1 curfew, 1 border-patrol,
     2 oubliette, 2 gentle-rain, 1 about-face, 1 open-market, 2 vigil`),
